@@ -70,7 +70,7 @@ function nextHeroAd(){
  title.textContent=heroAds[heroIndex].title;copy.textContent=heroAds[heroIndex].text;
  window.setTimeout(()=>heroPhotos[old].classList.remove('exit'),760);
 }
-window.setInterval(nextHeroAd,1000);
+window.setInterval(nextHeroAd,3000);
 // One 24-hour campaign countdown per browser; it does not restart after expiry.
 const offerKey='royalGlowOfferDeadline';let offerDeadline=Number(localStorage.getItem(offerKey));if(!offerDeadline){offerDeadline=Date.now()+24*60*60*1000;localStorage.setItem(offerKey,String(offerDeadline))}function updateOfferTimer(){const left=Math.max(0,offerDeadline-Date.now());const el=document.getElementById('offerTimer');const status=document.getElementById('offerStatus');if(left<=0){el.textContent='00:00:00';status.textContent='OFFER PERIOD ENDED';return}const total=Math.floor(left/1000);const h=String(Math.floor(total/3600)).padStart(2,'0');const m=String(Math.floor(total%3600/60)).padStart(2,'0');const s=String(total%60).padStart(2,'0');el.textContent=h+':'+m+':'+s;status.textContent='TIME LEFT'}updateOfferTimer();setInterval(updateOfferTimer,1000);
 </script>
