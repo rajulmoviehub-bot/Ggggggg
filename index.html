@@ -30,7 +30,7 @@
 <form id="registerForm">
 <label>Full name</label><input id="regName" autocomplete="name" required maxlength="100" placeholder="Your full name">
 <label>Email address</label><input id="regEmail" type="email" autocomplete="email" required placeholder="you@example.com">
-<label>Payment phone number (M-Pesa)</label><input id="regPhone" type="tel" autocomplete="tel" required pattern="^(\\+?254|0)?[17][0-9]{8}$" placeholder="07XXXXXXXX">
+<label>Payment phone number (M-Pesa)</label><input id="regPhone" type="tel" autocomplete="tel" required pattern="^(\+?254|0)?[17][0-9]{8}$" placeholder="07XXXXXXXX">
 <label>Password (at least 8 characters, upper/lowercase, number and symbol)</label><input id="regPassword" type="password" autocomplete="new-password" required minlength="8">
 <label>Confirm password</label><input id="regConfirm" type="password" autocomplete="new-password" required minlength="8">
 <label><input id="termsCheck" type="checkbox" required style="width:auto"> I accept the <a href="#terms" onclick="document.getElementById('terms').scrollIntoView()">Terms & Conditions</a> and Privacy Notice.</label>
