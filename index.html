@@ -108,7 +108,7 @@ document.getElementById('loginForm').addEventListener('submit',async e=>{e.preve
 window.forgotPassword=async()=>{const email=document.getElementById('loginEmail').value.trim();if(!email){msg('Enter your email address first, then tap Forgot password.');return}try{await sendPasswordResetEmail(auth,email);msg('If an account exists for that email, a password reset link has been sent.')}catch(err){msg(err.message||'Could not send reset email.')}};
 window.resendVerification=async()=>{if(auth.currentUser){try{await sendEmailVerification(auth.currentUser);msg('Verification email sent. Check your inbox and spam folder.')}catch(err){msg(err.message||'Could not send verification email.')}}};
 window.signOutCustomer=()=>signOut(auth);
-onAuthStateChanged(auth,user=>{const signed=!!user;document.getElementById('accountSignedOut').style.display=signed?'none':'block';document.getElementById('accountSignedIn').style.display=signed?'block':'none';document.getElementById('signedInDetails').textContent=signed?(user.displayName||'Customer')+' • '+user.email+(user.emailVerified?' • Email verified':' • Email not verified'):'';});
+onAuthStateChanged(auth,user=>{const signed=!!user;document.getElementById('accountSignedOut').style.display='block';document.getElementById('accountSignedIn').style.display=signed?'block':'none';document.getElementById('signedInDetails').textContent=signed?(user.displayName||'Customer')+' • '+user.email+(user.emailVerified?' • Email verified':' • Email not verified'):'';});
 </script>
 
 </body></html>
