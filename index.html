@@ -93,6 +93,7 @@ let wishlist=JSON.parse(localStorage.getItem("rg_wishlist")||"[]");
 let currentUser=null;window.setRoyalGlowCurrentUser=user=>{currentUser=user;if(document.getElementById("mainModal")&&document.getElementById("mainModal").classList.contains("show"))openContent(accountHTML())};
 
 function money(n){return "KSh "+Number(n).toLocaleString("en-KE")}
+function jsId(id){return typeof id==='number'?id:"'"+String(id)+"'"}
 function save(){localStorage.setItem("rg_cart",JSON.stringify(cart));localStorage.setItem("rg_wishlist",JSON.stringify(wishlist));updateCounts()}
 function updateCounts(){
 document.getElementById("cartCount").textContent=cart.reduce((a,b)=>a+b.qty,0);
@@ -122,11 +123,11 @@ ${p.deal?'<span class="tag">🔥 HOT DEAL</span>':''}
 <div class="price">${money(p.price)} <span class="old">${money(p.old)}</span></div>
 <div class="small stars">★★★★★ <span class="muted">Customer favourite</span></div>
 <div class="actions">
-<button onclick="addCart(${p.id})">Add to Cart</button>
-<button class="wish" onclick="toggleWish(${p.id})">♡</button>
+<button onclick="addCart(${jsId(p.id)})">Add to Cart</button>
+<button class="wish" onclick="toggleWish(${jsId(p.id)})">♡</button>
 </div>
-<button class="wide" onclick="buyNow(${p.id})">Buy Now</button>
-<button class="wide dark" onclick="productDetails(${p.id})">View Details</button>
+<button class="wide" onclick="buyNow(${jsId(p.id)})">Buy Now</button>
+<button class="wide dark" onclick="productDetails(${jsId(p.id)})">View Details</button>
 </div></article>`).join(""):'<div class="empty">No products found. Try another search.</div>';
 }
 function addCart(id){
@@ -141,18 +142,18 @@ save();alert("Wishlist updated");
 }
 function productDetails(id){
 let p=products.find(x=>x.id===id);
-openContent(`<h2>${p.name}</h2><img src="${p.image}" style="width:100%;max-height:240px;object-fit:contain"><h3 class="price">${money(p.price)}</h3><p>Category: ${p.category}</p><p>Contact Royal Glow to confirm product availability and details.</p><button class="wide" onclick="addCart(${p.id})">Add to Cart</button><button class="wide dark" onclick="sendProduct(${p.id})">Ask on WhatsApp</button>`);
+openContent(`<h2>${p.name}</h2><img src="${p.image}" style="width:100%;max-height:240px;object-fit:contain"><h3 class="price">${money(p.price)}</h3><p>Category: ${p.category}</p><p>Contact Royal Glow to confirm product availability and details.</p><button class="wide" onclick="addCart(${p.id})">Add to Cart</button><button class="wide dark" onclick="sendProduct(${jsId(p.id)})">Ask on WhatsApp</button>`);
 }
 function sendProduct(id){
 let p=products.find(x=>x.id===id);
 window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("Hi Royal Glow, I am interested in "+p.name+" - "+money(p.price)),"_blank");
 }
 function showWishlist(){
-openContent("<h2>♡ My Wishlist</h2>"+(wishlist.length?wishlist.map(id=>{let p=products.find(x=>x.id===id);return p?`<div class='cartline'><span>${p.name} - ${money(p.price)}</span><button onclick='addCart(${id})'>Add to Cart</button></div>`:""}).join(""):"<div class='empty'>Your wishlist is empty.</div>"));
+openContent("<h2>♡ My Wishlist</h2>"+(wishlist.length?wishlist.map(id=>{let p=products.find(x=>x.id===id);return p?`<div class='cartline'><span>${p.name} - ${money(p.price)}</span><button onclick='addCart(${jsId(id)})'>Add to Cart</button></div>`:""}).join(""):"<div class='empty'>Your wishlist is empty.</div>"));
 }
 function showCart(){
 let subtotal=cart.reduce((s,x)=>s+products.find(p=>p.id===x.id).price*x.qty,0);
-openContent(`<h2>🛒 Shopping Cart</h2><div id="cartLines">${cart.length?cart.map(x=>{let p=products.find(y=>y.id===x.id);return `<div class="cartline"><div><b>${p.name}</b><br><span class="price">${money(p.price*x.qty)}</span></div><div class="qty"><button onclick="changeQty(${p.id},-1)">−</button> ${x.qty} <button onclick="changeQty(${p.id},1)">+</button></div><button onclick="removeCart(${p.id})">Remove</button></div>`}).join(""):"<div class='empty'>Your cart is empty.</div>"}</div><h3>Subtotal: ${money(subtotal)}</h3><button class="wide" ${cart.length?"":"disabled"} onclick="checkout()">Proceed to Checkout</button>`);
+openContent(`<h2>🛒 Shopping Cart</h2><div id="cartLines">${cart.length?cart.map(x=>{let p=products.find(y=>y.id===x.id);return `<div class="cartline"><div><b>${p.name}</b><br><span class="price">${money(p.price*x.qty)}</span></div><div class="qty"><button onclick="changeQty(${jsId(p.id)},-1)">−</button> ${x.qty} <button onclick="changeQty(${jsId(p.id)},1)">+</button></div><button onclick="removeCart(${jsId(p.id)})">Remove</button></div>`}).join(""):"<div class='empty'>Your cart is empty.</div>"}</div><h3>Subtotal: ${money(subtotal)}</h3><button class="wide" ${cart.length?"":"disabled"} onclick="checkout()">Proceed to Checkout</button>`);
 }
 function changeQty(id,d){let x=cart.find(y=>y.id===id);if(x)x.qty+=d;cart=cart.filter(y=>y.qty>0);save();showCart()}
 function removeCart(id){cart=cart.filter(x=>x.id!==id);save();showCart()}
