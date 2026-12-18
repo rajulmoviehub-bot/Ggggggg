@@ -21,11 +21,11 @@ module.exports = async function handler(req, res) {
 
     if (req.method === "GET" && action === "products") {
       const snap = await db.collection("products").where("status", "==", "active").limit(100).get();
-      return json(res, 200, { products: snap.docs.map(d => ({ id: d.id, ...d.data() })) });
+      return json(res, 200, { products: snap.docs.map(d => { const p = d.data(); return { id: d.id, storeName: p.storeName, name: p.name, category: p.category, description: p.description, imageUrl: p.imageUrl, price: p.price, stock: p.stock }; }) });
     }
     if (req.method === "GET" && action === "stores") {
       const snap = await db.collection("stores").where("status", "==", "active").limit(100).get();
-      return json(res, 200, { stores: snap.docs.map(d => ({ id: d.id, ...d.data() })) });
+      return json(res, 200, { stores: snap.docs.map(d => { const s = d.data(); return { name: s.name, description: s.description, phone: s.phone, status: s.status }; }) });
     }
 
     const session = await sessionFor(req);
