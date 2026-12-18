@@ -44,6 +44,17 @@ module.exports = async function handler(req, res) {
       });
     }
 
+    if (req.method === "GET" && action === "my-orders") {
+      const snap = await db.collection("orders").where("customerId", "==", uid).limit(50).get();
+      return json(res, 200, { orders: snap.docs.map(d => ({ id: d.id, ...d.data() })) });
+    }
+
+    if (req.method === "GET" && action === "seller-orders") {
+      if (!["seller", "admin"].includes(session.role)) return fail(res, 403, "Seller access is required.");
+      const snap = await db.collection("orders").where("sellerIds", "array-contains", uid).limit(50).get();
+      return json(res, 200, { orders: snap.docs.map(d => ({ id: d.id, ...d.data() })) });
+    }
+
     if (req.method === "GET" && action === "seller-products") {
       if (!["seller", "admin"].includes(session.role) && !isAdmin(uid)) return fail(res, 403, "Seller access is required.");
       const snap = await db.collection("products").where("sellerId", "==", uid).limit(100).get();
@@ -117,6 +128,9 @@ module.exports = async function handler(req, res) {
       const orderItems = [];
       const sellerIds = new Set();
       await db.runTransaction(async tx => {
+        subtotal = 0;
+        orderItems.length = 0;
+        sellerIds.clear();
         const refs = [...quantities.keys()].map(id => db.collection("products").doc(id));
         const snaps = [];
         for (const ref of refs) snaps.push(await tx.get(ref));
