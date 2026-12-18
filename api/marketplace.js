@@ -91,7 +91,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === "POST" && action === "product-create") {
-      if (!["seller", "admin"].includes(session.role) && !isAdmin(uid)) return fail(res, 403, "Your seller account is not approved yet.");
+      if (!["seller", "admin"].includes(session.role) && !adminUser) return fail(res, 403, "Your seller account is not approved yet.");
       const name = clean(body.name, 100), category = clean(body.category, 40);
       const description = clean(body.description, 1000), imageUrl = clean(body.imageUrl, 500);
       const price = Number(body.price), stock = Math.floor(Number(body.stock));
@@ -160,7 +160,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === "POST" && action === "admin-approve-seller") {
-      if (!isAdmin(uid)) return fail(res, 403, "Admin access is required.");
+      if (!adminUser) return fail(res, 403, "Admin access is required.");
       const sellerId = clean(body.sellerId, 128);
       if (!sellerId) return fail(res, 400, "Seller ID is required.");
       const appRef = db.collection("sellerApplications").doc(sellerId);
