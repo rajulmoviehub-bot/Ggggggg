@@ -1,13 +1,19 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Customer profile documents are private to their signed-in owner.
-    // Marketplace collections are accessed through the trusted Vercel API
-    // using Firebase Admin SDK, which bypasses client rules.
+    // Customers can read and update only their own profile.
+    // A customer cannot change their own role to seller or admin.
     match /users/{userId} {
-      allow read, create, update: if request.auth != null && request.auth.uid == userId;
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.role == "customer";
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.role == resource.data.role;
       allow delete: if false;
     }
+    // Marketplace data is accessed only through the trusted Vercel API.
     match /{document=**} {
       allow read, write: if false;
     }
