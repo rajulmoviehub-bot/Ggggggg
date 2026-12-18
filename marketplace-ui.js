@@ -23,3 +23,19 @@ window.loadRoyalGlowProducts=function(items){
  list.forEach(function(p){const i=products.findIndex(function(x){return x.id===p.id});if(i>=0)products[i]=p;else products.push(p)});
  renderProducts();
 };
+
+window.showOrders=async function(){
+ if(!window.currentRoyalGlowUser){openModal("account");return}
+ try{
+  const data=await window.rgApi("my-orders");
+  let html="<h2>📦 My Orders</h2>";
+  if(!data.orders.length){html+="<div class=\"empty\">No marketplace orders yet.</div>"}
+  data.orders.slice().reverse().forEach(function(o){
+   const date=o.createdAt&&o.createdAt._seconds?new Date(o.createdAt._seconds*1000).toLocaleString():"Recently placed";
+   html+="<div class=\"adminbox\"><b>"+rgEsc(o.id)+"</b><p>"+date+"</p><p>"+o.items.map(function(i){return rgEsc(i.name)+" × "+i.qty}).join("<br>")+"</p><p>Total: <b>"+rgMoney(o.total)+"</b></p><span class=\"tag\">"+rgEsc(o.status)+"</span> <span class=\"tag\">"+rgEsc(o.paymentStatus)+"</span></div>";
+  });
+  const local=JSON.parse(localStorage.getItem("rg_orders")||"[]").filter(function(o){return o.phone===window.currentRoyalGlowUser.phone});
+  if(local.length){html+="<h3>Earlier WhatsApp enquiries</h3>";local.slice().reverse().forEach(function(o){html+="<div class=\"adminbox\"><b>"+rgEsc(o.id)+"</b><p>"+rgEsc(o.date)+"</p><p>"+rgEsc(o.items).replaceAll("\\n","<br>")+"</p><p>Total: "+rgMoney(o.total)+"</p><span class=\"tag\">"+rgEsc(o.status)+"</span></div>"})}
+  openContent(html);
+ }catch(e){openContent("<h2>📦 My Orders</h2><div class=\"notice\">"+rgEsc(e.message)+"</div>")}
+};
