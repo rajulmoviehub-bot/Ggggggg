@@ -149,7 +149,7 @@ let p=products.find(x=>x.id===id);
 window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("Hi Royal Glow, I am interested in "+p.name+" - "+money(p.price)),"_blank");
 }
 function showWishlist(){
-openContent("<h2>♡ My Wishlist</h2>"+(wishlist.length?wishlist.map(id=>{let p=products.find(x=>x.id===id);return p?`<div class='cartline'><span>${p.name} - ${money(p.price)}</span><button onclick='addCart(${jsId(id)})'>Add to Cart</button></div>`:""}).join(""):"<div class='empty'>Your wishlist is empty.</div>"));
+openContent("<h2>♡ My Wishlist</h2>"+(wishlist.length?wishlist.map(id=>{let p=products.find(x=>x.id===id);return p?`<div class='cartline'><span>${p.name} - ${money(p.price)}</span><button onclick="addCart(${jsId(id)})">Add to Cart</button></div>`:""}).join(""):"<div class='empty'>Your wishlist is empty.</div>"));
 }
 function showCart(){
 let subtotal=cart.reduce((s,x)=>s+products.find(p=>p.id===x.id).price*x.qty,0);
