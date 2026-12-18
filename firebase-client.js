@@ -96,13 +96,21 @@ onAuthStateChanged(auth, async user => {
   try {
     const profile = await getDoc(doc(db, "users", user.uid));
     const data = profile.exists() ? profile.data() : {};
+    let role = "customer";
+    try {
+      const status = await window.rgApi("seller-status");
+      role = status.role || "customer";
+    } catch (_) {}
     window.rgSetUser({
-      uid: user.uid, name: user.displayName || data.name || "Customer",
-      phone: data.phone || "", email: user.email,
-      emailVerified: user.emailVerified
+      uid: user.uid,
+      name: role === "admin" ? "Royal Glow Admin" : (user.displayName || data.name || "Customer"),
+      phone: role === "admin" ? "" : (data.phone || ""),
+      email: user.email,
+      emailVerified: user.emailVerified,
+      role
     });
   } catch {
-    window.rgSetUser({ uid: user.uid, name: user.displayName || "Customer", phone: "", email: user.email, emailVerified: user.emailVerified });
+    window.rgSetUser({ uid: user.uid, name: user.displayName || "Customer", phone: "", email: user.email, emailVerified: user.emailVerified, role: "customer" });
   }
 });
 
