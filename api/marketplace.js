@@ -176,7 +176,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === "POST" && action === "admin-approve-product") {
-      if (!isAdmin(uid)) return fail(res, 403, "Admin access is required.");
+      if (!adminUser) return fail(res, 403, "Admin access is required.");
       const productId = clean(body.productId, 128);
       if (!productId) return fail(res, 400, "Product ID is required.");
       await db.collection("products").doc(productId).update({ status: "active", approvedAt: admin.firestore.FieldValue.serverTimestamp() });
