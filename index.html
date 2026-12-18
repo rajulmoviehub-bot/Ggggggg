@@ -142,7 +142,7 @@ save();alert("Wishlist updated");
 }
 function productDetails(id){
 let p=products.find(x=>x.id===id);
-openContent(`<h2>${p.name}</h2><img src="${p.image}" style="width:100%;max-height:240px;object-fit:contain"><h3 class="price">${money(p.price)}</h3><p>Category: ${p.category}</p><p>Contact Royal Glow to confirm product availability and details.</p><button class="wide" onclick="addCart(${p.id})">Add to Cart</button><button class="wide dark" onclick="sendProduct(${jsId(p.id)})">Ask on WhatsApp</button>`);
+openContent(`<h2>${p.name}</h2><img src="${p.image}" style="width:100%;max-height:240px;object-fit:contain"><h3 class="price">${money(p.price)}</h3><p>Category: ${p.category}</p><p>Contact Royal Glow to confirm product availability and details.</p><button class="wide" onclick="addCart(${jsId(p.id)})">Add to Cart</button><button class="wide dark" onclick="sendProduct(${jsId(p.id)})">Ask on WhatsApp</button>`);
 }
 function sendProduct(id){
 let p=products.find(x=>x.id===id);
