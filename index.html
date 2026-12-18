@@ -223,22 +223,31 @@ document.getElementById("deliveryFee").textContent=fee===null?"Choose area":mone
 let sub=cart.reduce((s,x)=>s+products.find(p=>p.id===x.id).price*x.qty,0);
 document.getElementById("checkoutTotal").textContent=fee===null?"Choose area":money(sub+fee);
 }
-function placeOrder(){
+async function placeOrder(){
 let phone=document.getElementById("deliveryPhone").value.trim();
 let area=document.getElementById("deliveryArea").value;
 let location=document.getElementById("deliveryLocation").value.trim();
 let notes=document.getElementById("deliveryNotes").value.trim();
 if(!phone||!area)return alert("Please enter phone and choose delivery area.");
 if(area!=="Pickup"&&!location)return alert("Please enter your delivery location.");
+const remote=cart.some(x=>typeof x.id==="string");
+if(remote){
+if(!cart.every(x=>typeof x.id==="string"))return alert("Please place marketplace seller products in a separate order.");
+try{
+const result=await window.rgApi("order-create","POST",{items:cart.map(x=>({id:x.id,qty:x.qty})),name:currentUser.name,phone,area:area==="Other"?"Other":area,location,notes});
+const message="ROYAL GLOW MARKETPLACE ORDER\nOrder: "+result.orderId+"\nCustomer: "+currentUser.name+"\nPhone: "+phone+"\nArea: "+area+"\nLocation: "+(location||"Pickup")+"\nSubtotal: "+money(result.subtotal)+"\nDelivery: "+money(result.deliveryFee)+"\nTOTAL: "+money(result.total)+"\nPayment status: Awaiting payment. Please share payment instructions.";
+cart=[];save();window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(message),"_blank");
+openContent("<h2>Order received ✨</h2><p>Your marketplace order has been saved securely.</p><p>Order number: <b>"+result.orderId+"</b></p><p>Payment is not yet collected. Royal Glow will confirm the payment method.</p>");
+}catch(error){alert(error.message)}
+return;
+}
 let fee=area==="Ruiru"?50:(area==="Pickup"?0:100);
 let sub=cart.reduce((s,x)=>s+products.find(p=>p.id===x.id).price*x.qty,0);
 let lines=cart.map(x=>{let p=products.find(y=>y.id===x.id);return p.name+" x "+x.qty+" = "+money(p.price*x.qty)}).join("\n");
 let order={id:"RG"+Date.now(),customer:currentUser.name,phone,area,location,items:lines,subtotal:sub,delivery:fee,total:sub+fee,status:"Pending confirmation",date:new Date().toLocaleString()};
-let orders=JSON.parse(localStorage.getItem("rg_orders")||"[]");
-orders.push(order);localStorage.setItem("rg_orders",JSON.stringify(orders));
-let msg=`ROYAL GLOW ORDER\nOrder: ${order.id}\nCustomer: ${order.customer}\nPhone: ${phone}\nArea: ${area}\nLocation: ${location||"Pickup"}\n\n${lines}\n\nSubtotal: ${money(sub)}\nDelivery: ${money(fee)}\nTOTAL: ${money(sub+fee)}\nNotes: ${notes}\nPlease confirm availability and payment details.`;
-cart=[];save();
-window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank");
+let orders=JSON.parse(localStorage.getItem("rg_orders")||"[]");orders.push(order);localStorage.setItem("rg_orders",JSON.stringify(orders));
+let msg="ROYAL GLOW ORDER\nOrder: "+order.id+"\nCustomer: "+order.customer+"\nPhone: "+phone+"\nArea: "+area+"\nLocation: "+(location||"Pickup")+"\n\n"+lines+"\n\nSubtotal: "+money(sub)+"\nDelivery: "+money(fee)+"\nTOTAL: "+money(sub+fee)+"\nNotes: "+notes+"\nPlease confirm availability and payment details.";
+cart=[];save();window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank");
 openContent("<h2>Order prepared ✨</h2><p>Your order has been saved on this device and WhatsApp has been opened for confirmation.</p><p>Order number: <b>"+order.id+"</b></p><p>Royal Glow will confirm availability and payment.</p>");
 }
 function showOrders(){
