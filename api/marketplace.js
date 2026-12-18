@@ -3,27 +3,22 @@ const { getAdmin, requireUser, json } = require("./_lib/admin");
 const CATEGORIES = ["Jewellery", "Perfumes", "Fashion", "Accessories", "Kids Store"];
 const DELIVERY = { Ruiru: 50, Juja: 100, Other: 100, Pickup: 0 };
 const clean = (v, max = 180) => String(v || "").trim().slice(0, max);
+const adminIds = () => (process.env.ROYAL_GLOW_ADMIN_UIDS || "").split(",").map(x => x.trim()).filter(Boolean);
+const isAdmin = uid => adminIds().includes(uid);
+const fail = (res, status, error) => json(res, status, { error });
 
-function isAdmin(uid) {
-  const allowed = (process.env.ROYAL_GLOW_ADMIN_UIDS || "").split(",").map(x => x.trim()).filter(Boolean);
-  return allowed.includes(uid);
+async function sessionFor(req) {
+  const session = await requireUser(req);
+  const profile = await session.admin.firestore().collection("users").doc(session.decoded.uid).get();
+  return { ...session, role: profile.exists ? (profile.data().role || "customer") : "customer" };
 }
-async function userRole(admin, uid) {
-  const snap = await admin.firestore().collection("users").doc(uid).get();
-  return snap.exists ? (snap.data().role || "customer") : "customer";
-}
-async function auth(req) {
-  const result = await requireUser(req);
-  return { ...result, role: await userRole(result.admin, result.decoded.uid) };
-}
-function fail(res, status, error) { return json(res, status, { error }); }
 
 module.exports = async function handler(req, res) {
-  const admin = getAdmin();
-  const db = admin.firestore();
-  const action = clean(req.query && req.query.action, 50);
-
   try {
+    const admin = getAdmin();
+    const db = admin.firestore();
+    const action = clean(req.query && req.query.action, 50);
+
     if (req.method === "GET" && action === "products") {
       const snap = await db.collection("products").where("status", "==", "active").limit(100).get();
       return json(res, 200, { products: snap.docs.map(d => ({ id: d.id, ...d.data() })) });
@@ -33,9 +28,41 @@ module.exports = async function handler(req, res) {
       return json(res, 200, { stores: snap.docs.map(d => ({ id: d.id, ...d.data() })) });
     }
 
-    const session = await auth(req);
+    const session = await sessionFor(req);
     const uid = session.decoded.uid;
     const body = req.body || {};
+
+    if (req.method === "GET" && action === "seller-status") {
+      const [application, store] = await Promise.all([
+        db.collection("sellerApplications").doc(uid).get(),
+        db.collection("stores").doc(uid).get()
+      ]);
+      return json(res, 200, {
+        role: session.role,
+        application: application.exists ? { status: application.data().status, storeName: application.data().storeName } : null,
+        store: store.exists ? { name: store.data().name, status: store.data().status } : null
+      });
+    }
+
+    if (req.method === "GET" && action === "seller-products") {
+      if (!["seller", "admin"].includes(session.role) && !isAdmin(uid)) return fail(res, 403, "Seller access is required.");
+      const snap = await db.collection("products").where("sellerId", "==", uid).limit(100).get();
+      return json(res, 200, { products: snap.docs.map(d => ({ id: d.id, ...d.data() })) });
+    }
+
+    if (req.method === "GET" && action === "admin-dashboard") {
+      if (!isAdmin(uid)) return fail(res, 403, "Admin access is required.");
+      const [applications, pendingProducts, orders] = await Promise.all([
+        db.collection("sellerApplications").where("status", "==", "pending").limit(50).get(),
+        db.collection("products").where("status", "==", "pending").limit(50).get(),
+        db.collection("orders").limit(50).get()
+      ]);
+      return json(res, 200, {
+        applications: applications.docs.map(d => ({ id: d.id, ...d.data() })),
+        products: pendingProducts.docs.map(d => ({ id: d.id, ...d.data() })),
+        orders: orders.docs.map(d => ({ id: d.id, ...d.data() }))
+      });
+    }
 
     if (req.method === "POST" && action === "seller-apply") {
       const user = await admin.auth().getUser(uid);
@@ -47,7 +74,7 @@ module.exports = async function handler(req, res) {
       const ref = db.collection("sellerApplications").doc(uid);
       const old = await ref.get();
       if (old.exists && old.data().status === "pending") return fail(res, 409, "Your seller application is already under review.");
-      await ref.set({ uid, storeName, phone, description, status: "pending", submittedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
+      await ref.set({ uid, storeName, phone, description, status: "pending", submittedAt: admin.firestore.FieldValue.serverTimestamp() });
       return json(res, 200, { message: "Seller application submitted for review." });
     }
 
@@ -69,42 +96,43 @@ module.exports = async function handler(req, res) {
       return json(res, 201, { id: ref.id, message: "Product submitted for admin approval." });
     }
 
-    if (req.method === "GET" && action === "my-orders") {
-      const snap = await db.collection("orders").where("customerId", "==", uid).limit(50).get();
-      return json(res, 200, { orders: snap.docs.map(d => ({ id: d.id, ...d.data() })) });
-    }
-
-    if (req.method === "GET" && action === "seller-products") {
-      if (!["seller", "admin"].includes(session.role) && !isAdmin(uid)) return fail(res, 403, "Seller access is required.");
-      const snap = await db.collection("products").where("sellerId", "==", uid).limit(100).get();
-      return json(res, 200, { products: snap.docs.map(d => ({ id: d.id, ...d.data() })) });
-    }
-
     if (req.method === "POST" && action === "order-create") {
-      const lines = Array.isArray(body.items) ? body.items.slice(0, 30) : [];
+      const rawLines = Array.isArray(body.items) ? body.items.slice(0, 30) : [];
       const area = clean(body.area, 20), phone = clean(body.phone, 25), location = clean(body.location, 180);
-      if (!lines.length || !Object.prototype.hasOwnProperty.call(DELIVERY, area) || phone.length < 7) return fail(res, 400, "Provide cart items, phone number and delivery area.");
+      if (!rawLines.length || !Object.prototype.hasOwnProperty.call(DELIVERY, area) || phone.length < 7) {
+        return fail(res, 400, "Provide cart items, phone number and delivery area.");
+      }
+      const quantities = new Map();
+      for (const line of rawLines) {
+        const id = clean(line.id, 100), qty = Math.floor(Number(line.qty));
+        if (!id || !Number.isInteger(qty) || qty < 1 || qty > 20) return fail(res, 400, "Invalid cart item.");
+        quantities.set(id, (quantities.get(id) || 0) + qty);
+      }
       const orderRef = db.collection("orders").doc();
       let subtotal = 0;
       const orderItems = [];
+      const sellerIds = new Set();
       await db.runTransaction(async tx => {
-        for (const line of lines) {
-          const id = clean(line.id, 100), qty = Math.floor(Number(line.qty));
-          if (!id || !Number.isInteger(qty) || qty < 1 || qty > 20) throw new Error("Invalid cart item.");
-          const productRef = db.collection("products").doc(id);
-          const productSnap = await tx.get(productRef);
-          if (!productSnap.exists || productSnap.data().status !== "active") throw new Error("A product is unavailable.");
-          const p = productSnap.data();
+        const refs = [...quantities.keys()].map(id => db.collection("products").doc(id));
+        const snaps = [];
+        for (const ref of refs) snaps.push(await tx.get(ref));
+        const updates = [];
+        for (let i = 0; i < refs.length; i++) {
+          const snap = snaps[i], id = refs[i].id, qty = quantities.get(id);
+          if (!snap.exists || snap.data().status !== "active") throw new Error("A product is unavailable.");
+          const p = snap.data();
           if (Number(p.stock) < qty) throw new Error("Not enough stock for " + p.name + ".");
           const lineTotal = Number(p.price) * qty;
           subtotal += lineTotal;
-          orderItems.push({ productId: id, sellerId: p.sellerId, name: p.name, price: Number(p.price), qty, lineTotal });
-          tx.update(productRef, { stock: Number(p.stock) - qty });
+          orderItems.push({ productId: id, sellerId: p.sellerId, storeName: p.storeName, name: p.name, price: Number(p.price), qty, lineTotal });
+          if (p.sellerId) sellerIds.add(p.sellerId);
+          updates.push({ ref: refs[i], stock: Number(p.stock) - qty });
         }
+        for (const update of updates) tx.update(update.ref, { stock: update.stock });
         const deliveryFee = DELIVERY[area];
         tx.set(orderRef, {
           customerId: uid, customerName: clean(body.name, 100), phone, area, location,
-          notes: clean(body.notes, 500), items: orderItems, subtotal, deliveryFee,
+          notes: clean(body.notes, 500), items: orderItems, sellerIds: [...sellerIds], subtotal, deliveryFee,
           total: subtotal + deliveryFee, status: "awaiting_payment", paymentStatus: "unpaid",
           createdAt: admin.firestore.FieldValue.serverTimestamp()
         });
