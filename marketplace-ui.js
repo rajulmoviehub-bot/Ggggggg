@@ -17,3 +17,9 @@ async function rgApproveSeller(uid){try{const r=await window.rgApi("admin-approv
 async function rgApproveProduct(id){try{const r=await window.rgApi("admin-approve-product","POST",{productId:id});alert(r.message);rgAdminDashboard()}catch(e){alert(e.message)}}
 window.openSellerPortal=openSellerPortal;
 window.rgSubmitSellerApplication=rgSubmitSellerApplication;window.rgSubmitProduct=rgSubmitProduct;window.rgApproveSeller=rgApproveSeller;window.rgApproveProduct=rgApproveProduct;window.rgAdminDashboard=rgAdminDashboard;
+
+window.loadRoyalGlowProducts=function(items){
+ const list=(items||[]).map(function(p){return {id:p.id,name:p.name,category:p.category,price:Number(p.price),old:null,image:p.imageUrl||"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500",deal:false,storeName:p.storeName,stock:Number(p.stock)}});
+ list.forEach(function(p){const i=products.findIndex(function(x){return x.id===p.id});if(i>=0)products[i]=p;else products.push(p)});
+ renderProducts();
+};
