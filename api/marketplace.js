@@ -4,13 +4,13 @@ const CATEGORIES = ["Jewellery", "Perfumes", "Fashion", "Accessories", "Kids Sto
 const DELIVERY = { Ruiru: 50, Juja: 100, Other: 100, Pickup: 0 };
 const clean = (v, max = 180) => String(v || "").trim().slice(0, max);
 const adminIds = () => (process.env.ROYAL_GLOW_ADMIN_UIDS || "").split(",").map(x => x.trim()).filter(Boolean);
-const isAdmin = uid => adminIds().includes(uid);
+const isAdmin = (uid, email) => adminIds().includes(uid) || (process.env.ROYAL_GLOW_ADMIN_EMAILS || "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean).includes(String(email || "").toLowerCase());
 const fail = (res, status, error) => json(res, status, { error });
 
 async function sessionFor(req) {
   const session = await requireUser(req);
   const profile = await session.admin.firestore().collection("users").doc(session.decoded.uid).get();
-  return { ...session, role: isAdmin(session.decoded.uid) ? "admin" : (profile.exists ? (profile.data().role || "customer") : "customer)" };
+  return { ...session, role: isAdmin(session.decoded.uid, session.decoded.email) ? "admin" : (profile.exists ? (profile.data().role || "customer") : "customer)" };
 }
 
 module.exports = async function handler(req, res) {
@@ -30,6 +30,7 @@ module.exports = async function handler(req, res) {
 
     const session = await sessionFor(req);
     const uid = session.decoded.uid;
+    const adminUser = isAdmin(uid, session.decoded.email);
     const body = req.body || {};
 
     if (req.method === "GET" && action === "seller-status") {
@@ -56,7 +57,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === "GET" && action === "seller-products") {
-      if (!["seller", "admin"].includes(session.role) && !isAdmin(uid)) return fail(res, 403, "Seller access is required.");
+      if (!["seller", "admin"].includes(session.role) && !adminUser) return fail(res, 403, "Seller access is required.");
       const snap = await db.collection("products").where("sellerId", "==", uid).limit(100).get();
       return json(res, 200, { products: snap.docs.map(d => ({ id: d.id, ...d.data() })) });
     }
@@ -99,7 +100,7 @@ module.exports = async function handler(req, res) {
       }
       if (imageUrl && !/^https:\/\//i.test(imageUrl)) return fail(res, 400, "Product image must use a secure https URL.");
       let storeSnap = await db.collection("stores").doc(uid).get();
-      if (!storeSnap.exists && session.role === "admin") {
+      if (!storeSnap.exists && adminUser) {
         await db.collection("stores").doc(uid).set({ ownerId: uid, name: "Royal Glow Jewellery", phone: "0104125655", status: "active", createdAt: admin.firestore.FieldValue.serverTimestamp() });
         storeSnap = await db.collection("stores").doc(uid).get();
       }
