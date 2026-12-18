@@ -10,7 +10,7 @@ const fail = (res, status, error) => json(res, status, { error });
 async function sessionFor(req) {
   const session = await requireUser(req);
   const profile = await session.admin.firestore().collection("users").doc(session.decoded.uid).get();
-  return { ...session, role: profile.exists ? (profile.data().role || "customer") : "customer" };
+  return { ...session, role: isAdmin(session.decoded.uid) ? "admin" : (profile.exists ? (profile.data().role || "customer") : "customer)" };
 }
 
 module.exports = async function handler(req, res) {
@@ -87,7 +87,11 @@ module.exports = async function handler(req, res) {
         return fail(res, 400, "Check product name, category, price and stock.");
       }
       if (imageUrl && !/^https:\/\//i.test(imageUrl)) return fail(res, 400, "Product image must use a secure https URL.");
-      const storeSnap = await db.collection("stores").doc(uid).get();
+      let storeSnap = await db.collection("stores").doc(uid).get();
+      if (!storeSnap.exists && session.role === "admin") {
+        await db.collection("stores").doc(uid).set({ ownerId: uid, name: "Royal Glow Jewellery", phone: "0104125655", status: "active", createdAt: admin.firestore.FieldValue.serverTimestamp() });
+        storeSnap = await db.collection("stores").doc(uid).get();
+      }
       if (!storeSnap.exists || storeSnap.data().status !== "active") return fail(res, 403, "Your store is not active.");
       const ref = await db.collection("products").add({
         sellerId: uid, storeName: storeSnap.data().name, name, category, description, imageUrl,
