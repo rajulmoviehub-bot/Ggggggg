@@ -10,7 +10,7 @@ const fail = (res, status, error) => json(res, status, { error });
 async function sessionFor(req) {
   const session = await requireUser(req);
   const profile = await session.admin.firestore().collection("users").doc(session.decoded.uid).get();
-  return { ...session, role: isAdmin(session.decoded.uid, session.decoded.email) ? "admin" : (profile.exists ? (profile.data().role || "customer") : "customer)" };
+  return { ...session, role: isAdmin(session.decoded.uid, session.decoded.email) ? "admin" : (profile.exists ? (profile.data().role || "customer") : "customer") };
 }
 
 module.exports = async function handler(req, res) {
@@ -51,7 +51,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === "GET" && action === "seller-orders") {
-      if (!["seller", "admin"].includes(session.role)) return fail(res, 403, "Seller access is required.");
+      if (!["seller", "admin"].includes(session.role) && !adminUser) return fail(res, 403, "Seller access is required.");
       const snap = await db.collection("orders").where("sellerIds", "array-contains", uid).limit(50).get();
       return json(res, 200, { orders: snap.docs.map(d => ({ id: d.id, ...d.data() })) });
     }
@@ -63,7 +63,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === "GET" && action === "admin-dashboard") {
-      if (!isAdmin(uid)) return fail(res, 403, "Admin access is required.");
+      if (!adminUser) return fail(res, 403, "Admin access is required.");
       const [applications, pendingProducts, orders] = await Promise.all([
         db.collection("sellerApplications").where("status", "==", "pending").limit(50).get(),
         db.collection("products").where("status", "==", "pending").limit(50).get(),
