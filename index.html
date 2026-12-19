@@ -15,9 +15,9 @@
 <div class="ticker">🚚 Ruiru Delivery KSh 50 • Juja KSh 100 • Other Areas KSh 100 • Pickup FREE</div>
 <main>
 <section class="wrap"><div class="bannergrid"><div class="promo"><span class="tag">ROYAL GLOW DEALS</span><h2>Fresh Finds. Beautiful Prices.</h2><p>Explore this week's featured collection.</p><a class="cta" href="#shop">Shop deals</a></div><div class="promo gold"><h2>✨ Need a gift?</h2><p>Find something special for someone special.</p><b>Shop Royal Glow</b></div></div></section>
-<section class="wrap" id="shop"><div class="sectionhead"><h2>🔥 This Week's Hot Deals</h2><span class="muted">Offers may change</span></div><div class="cats" id="categories"><button class="active" onclick="setCategory('All',this)">All</button><button onclick="setCategory('Jewellery',this)">Jewellery</button><button onclick="setCategory('Perfumes',this)">Perfumes</button><button onclick="setCategory('Fashion',this)">Fashion</button><button onclick="setCategory('Accessories',this)">Accessories</button><button onclick="setCategory('Kids Store',this)">Kids Store</button></div><div class="row" style="margin-bottom:14px"><select class="field" id="sortSelect" onchange="renderProducts()"><option value="featured">Sort: Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="name">Name</option></select><select class="field" id="priceFilter" onchange="renderProducts()"><option value="all">All prices</option><option value="200">Up to KSh 200</option><option value="500">Up to KSh 500</option><option value="1000">Up to KSh 1,000</option></select></div><div class="grid" id="productGrid"></div></section>
+<section class="wrap" id="shop"><div class="sectionhead"><h2>🔥 This Week's Hot Deals</h2><span class="muted">9 products • 120 pieces</span></div><div class="cats" id="categories"><button class="active" onclick="setCategory('All',this)">All</button><button onclick="setCategory('Jewellery',this)">Jewellery</button><button onclick="setCategory('Perfumes',this)">Perfumes</button><button onclick="setCategory('Fashion',this)">Fashion</button><button onclick="setCategory('Accessories',this)">Accessories</button><button onclick="setCategory('Kids Store',this)">Kids Store</button></div><div class="row" style="margin-bottom:14px"><select class="field" id="sortSelect" onchange="renderProducts()"><option value="featured">Sort: Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="name">Name</option></select><select class="field" id="priceFilter" onchange="renderProducts()"><option value="all">All prices</option><option value="200">Up to KSh 200</option><option value="500">Up to KSh 500</option><option value="1000">Up to KSh 1,000</option></select></div><div class="grid" id="productGrid"></div></section>
 <section class="wrap">
-<div class="sectionhead"><h2>⭐ Popular Collections</h2></div>
+<div class="sectionhead"><h2>📦 Stock & Profit Summary</h2></div><div class="panel"><p>Total stock: <b>${stockSummary.qty} pieces across 9 products</b></p><p>Estimated total profit if all stock sells: <b>${money(stockSummary.min)} – ${money(stockSummary.max)}</b></p><p class="small muted">Excludes extra expenses not included in the supplied figures.</p></div><div class="sectionhead"><h2>⭐ Popular Collections</h2></div>
 <div class="grid">
 <div class="promo"><h3>💍 Jewellery</h3><p>Everyday elegance.</p><a class="cta" href="#shop">Shop now</a></div>
 <div class="promo gold"><h3>🌸 Perfumes</h3><p>Find your fragrance.</p><a class="cta" href="#shop">Explore</a></div>
@@ -74,22 +74,15 @@
 <script>
 const WA="254758975309";
 const products=[
-{id:1,name:"Gold Hoop Earrings",category:"Jewellery",price:200,old:269,image:"https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=700",deal:true},
-{id:2,name:"Layered Gold-tone Necklace",category:"Jewellery",price:250,old:299,image:"https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=700",deal:true},
-{id:3,name:"Star & Moon Bracelet",category:"Jewellery",price:200,old:259,image:"https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=700"},
-{id:4,name:"Adjustable Fashion Ring Set",category:"Jewellery",price:250,old:329,image:"https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=700"},
-{id:5,name:"Ladies Perfume",category:"Perfumes",price:500,old:650,image:"https://images.unsplash.com/photo-1541643600914-78b084683601?w=700"},
-{id:6,name:"Fashion Handbag",category:"Fashion",price:700,old:900,image:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=700"},
-{id:7,name:"Kids Clothing",category:"Kids Store",price:500,old:650,image:"https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=700"},
-{id:8,name:"Toys & Games",category:"Kids Store",price:350,old:450,image:"https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=700"},
-{id:9,name:"Fashion Sunglasses",category:"Accessories",price:300,old:400,image:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=700"},
-{id:10,name:"Ladies Watch",category:"Accessories",price:800,old:1000,image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700"},
-{id:11,name:"Pearl & Crystal Jewellery Gift Set",category:"Jewellery",price:450,old:579,image:"https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=700"},
-{id:12,name:"Pearl Drop Earrings",category:"Jewellery",price:200,old:269,image:"https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=700"},
-{id:13,name:"Crystal Pendant Necklace",category:"Jewellery",price:250,old:295,image:"https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=700"},
-{id:14,name:"Stackable Ring Set",category:"Jewellery",price:300,old:391,image:"https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=700"},
-{id:15,name:"Layered Necklace & Bracelet Set",category:"Jewellery",price:350,old:497,image:"https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=700"},
-{id:16,name:"Fashion Anklet",category:"Jewellery",price:180,old:230,image:"https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=700"}
+{id:1,name:"Heart Shape Necklace (304 Stainless Steel)",category:"Jewellery",qty:23,costMin:44,costMax:44,price:250,priceMax:350,profitMin:4738,profitMax:7038,image:"https://cdn.lisaangel.co.uk/image/cache/data/product-images/ss25/gr/necklaces/stainless-steel-organic-shape-heart-outline-pendant-necklace-4x3a1249-copy-515x515.jpeg",deal:true},
+{id:2,name:"Water Droplets Ear Cartilage Studs (2 styles)",category:"Jewellery",qty:24,costMin:23,costMax:33,price:150,priceMax:200,profitMin:2928,profitMax:4128,image:"https://piercingmania.co.uk/media/catalog/product/cache/add5a7aa477e0f574e139c7f4986f545/j/a/ja19177-y1.jpg"},
+{id:3,name:"Simple Geometric Stud Earrings (Gold & Steel)",category:"Jewellery",qty:40,costMin:19,costMax:19,price:100,priceMax:150,profitMin:3240,profitMax:5240,image:"https://media.s-bol.com/38LVylkz99pr/zmyWGgm/550x550.jpg",deal:true},
+{id:4,name:"Yellow Scrunchie Hair Accessory (Black)",category:"Accessories",qty:11,costMin:52,costMax:52,price:100,priceMax:150,profitMin:528,profitMax:1078,image:"https://kittedoutschoolwear.co.uk/cdn/shop/products/WILLIAM-TURNER-THICK-STRIPE-BLACK-GOLD-SCHRUNCHIE-scaled_d17ce735-7471-4f2e-91a8-9b431e9dd8b5.jpg?v=1648835555"},
+{id:5,name:"Red Line Bracelet (Black Rope & Red String)",category:"Jewellery",qty:4,costMin:20,costMax:46,price:150,priceMax:200,profitMin:468,profitMax:668,image:"https://img.joomcdn.net/805c4dfab4bc01e9ecae397dcd5cda1359859c20_original.jpeg"},
+{id:6,name:"Cute Cat Rings (2-Piece Set)",category:"Jewellery",qty:1,costMin:64,costMax:64,price:200,priceMax:250,profitMin:136,profitMax:186,image:"https://storage.pairluna.jp/pairluna/product/1a869d1615183cc50b8dac7d0d0d3d38.jpg"},
+{id:7,name:"Cute Cat Rings (Single: Kitten / Puppy)",category:"Jewellery",qty:2,costMin:31,costMax:31,price:120,priceMax:150,profitMin:178,profitMax:238,image:"https://storage.pairluna.jp/pairluna/product/1a869d1615183cc50b8dac7d0d0d3d38.jpg"},
+{id:8,name:"Cute Round Sky Blue Iron Rings (Mixed Colours)",category:"Jewellery",qty:13,costMin:10,costMax:43,price:100,priceMax:150,profitMin:1012,profitMax:1662,image:"https://supernicestore.de/cdn/shop/files/LULU1152-ColorRing-LightBlue-Extra0.jpg?v=1742294023&width=1024"},
+{id:9,name:"Simple Style Kids Headwear Hair Accessory",category:"Kids Store",qty:2,costMin:25,costMax:25,price:80,priceMax:100,profitMin:110,profitMax:150,image:"https://zippyonline.com/cdn/shop/collections/31075752019-0_0cab9c82-7e7c-4acc-af86-bb44035d9692.jpg?v=1766527150"}
 ];
 let category="All";
 let cart=JSON.parse(localStorage.getItem("rg_cart")||"[]");
@@ -97,6 +90,7 @@ let wishlist=JSON.parse(localStorage.getItem("rg_wishlist")||"[]");
 let currentUser=null;window.setRoyalGlowCurrentUser=user=>{currentUser=user;if(document.getElementById("mainModal")&&document.getElementById("mainModal").classList.contains("show"))openContent(accountHTML())};
 
 function money(n){return "KSh "+Number(n).toLocaleString("en-KE")}
+const stockSummary=products.reduce((s,p)=>({qty:s.qty+p.qty,min:s.min+p.profitMin,max:s.max+p.profitMax}),{qty:0,min:0,max:0});
 function jsId(id){return typeof id==='number'?id:"'"+String(id)+"'"}
 function save(){localStorage.setItem("rg_cart",JSON.stringify(cart));localStorage.setItem("rg_wishlist",JSON.stringify(wishlist));updateCounts()}
 function updateCounts(){
@@ -124,7 +118,7 @@ document.getElementById("productGrid").innerHTML=list.length?list.map(p=>`
 <div class="pbody">
 ${p.deal?'<span class="tag">🔥 HOT DEAL</span>':''}
 <h3>${p.name}</h3>
-<div class="price">${money(p.price)} <span class="old">${money(p.old)}</span></div>
+<div class="price">${money(p.price)} – ${money(p.priceMax)}</div><div class="small muted">Stock: ${p.qty} pieces</div>
 <div class="small stars">★★★★★ <span class="muted">Customer favourite</span></div>
 <div class="actions">
 <button onclick="addCart(${jsId(p.id)})">Add to Cart</button>
@@ -148,7 +142,7 @@ save();alert("Wishlist updated");
 }
 function productDetails(id){
 let p=products.find(x=>x.id===id);
-openContent(`<h2>${p.name}</h2><img src="${p.image}" style="width:100%;max-height:240px;object-fit:contain"><h3 class="price">${money(p.price)}</h3><p>Category: ${p.category}</p><p>Contact Royal Glow to confirm product availability and details.</p><button class="wide" onclick="addCart(${jsId(p.id)})">Add to Cart</button><button class="wide dark" onclick="sendProduct(${jsId(p.id)})">Ask on WhatsApp</button>`);
+openContent(`<h2>${p.name}</h2><img src="${p.image}" style="width:100%;max-height:240px;object-fit:contain"><h3 class="price">${money(p.price)}</h3><p>Category: ${p.category}</p><p><b>Stock available:</b> ${p.qty} pieces</p><p><b>Buying cost per piece (incl. transport):</b> ${p.costMin===p.costMax?money(p.costMin):money(p.costMin)+" – "+money(p.costMax)}</p><p><b>Suggested selling price:</b> ${money(p.price)} – ${money(p.priceMax)}</p><p><b>Estimated total profit if all sell:</b> ${money(p.profitMin)} – ${money(p.profitMax)}</p><p class="small muted">Estimates supplied in your stock list; confirm product availability before ordering.</p><button class="wide" onclick="addCart(${jsId(p.id)})">Add to Cart</button><button class="wide dark" onclick="sendProduct(${jsId(p.id)})">Ask on WhatsApp</button>`);
 }
 function sendProduct(id){
 let p=products.find(x=>x.id===id);
