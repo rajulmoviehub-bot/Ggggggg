@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile, onAuthStateChanged, sendEmailVerification, reload } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile, onAuthStateChanged, sendEmailVerification, sendPasswordResetEmail, reload } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -60,6 +60,17 @@ window.login = async () => {
     await signInWithEmailAndPassword(auth, email, password);
   } catch (error) {
     alert(error.message || "Could not sign in.");
+  }
+};
+
+window.resetPassword = async () => {
+  const email = document.getElementById("loginEmail")?.value.trim().toLowerCase();
+  if (!email) return alert("Enter your email address first, then tap Forgot password.");
+  try {
+    await sendPasswordResetEmail(auth, email);
+    alert("Password reset link sent. Check your email inbox and spam folder.");
+  } catch (error) {
+    alert(error.message || "Could not send password reset email.");
   }
 };
 
