@@ -90,7 +90,7 @@ let wishlist=JSON.parse(localStorage.getItem("rg_wishlist")||"[]");
 let currentUser=null;window.setRoyalGlowCurrentUser=user=>{currentUser=user;if(document.getElementById("mainModal")&&document.getElementById("mainModal").classList.contains("show"))openContent(accountHTML())};
 
 function money(n){return "KSh "+Number(n).toLocaleString("en-KE")}
-const stockSummary=products.reduce((s,p)=>({qty:s.qty+(p.stockUnits||p.qty),cost:s.cost+p.costMin*p.qty,sales:s.sales+p.price*p.qty,profit:s.profit+p.profitMin}),{qty:0,cost:0,sales:0,profit:0});
+const stockSummary=products.reduce((s,p)=>({qty:s.qty+(p.stockUnits||p.qty),cost:s.cost+p.costMin*(p.stockUnits||p.qty),sales:s.sales+p.price*p.qty,profit:s.profit+p.profitMin}),{qty:0,cost:0,sales:0,profit:0});
 function jsId(id){return typeof id==='number'?id:"'"+String(id)+"'"}
 function save(){localStorage.setItem("rg_cart",JSON.stringify(cart));localStorage.setItem("rg_wishlist",JSON.stringify(wishlist));updateCounts()}
 function updateCounts(){
