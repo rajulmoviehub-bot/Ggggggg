@@ -69,6 +69,9 @@ module.exports = async function handler(req, res) {
           const current = await tx.get(orderRef);
           if (!current.exists) throw new Error("Order not found.");
           if (current.data().paymentStatus === "paid") return;
+          if (current.data().stockReleased === true || current.data().paymentStatus === "failed") {
+            throw new Error("This order was already marked as failed and cannot be paid.");
+          }
           tx.update(orderRef, {
             paymentStatus: "paid",
             status: "processing",
@@ -116,20 +119,27 @@ module.exports = async function handler(req, res) {
       const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
       if (!host || !/^[a-z0-9.-]+$/i.test(host)) return fail(res, 500, "Could not determine the store callback address.");
       const callbackUrl = "https://" + host + "/api/payhero?action=callback&token=" + encodeURIComponent(process.env.PAYHERO_CALLBACK_TOKEN);
-      const response = await fetch("https://backend.payhero.co.ke/api/v2/payments", {
-        method: "POST",
-        headers: { "Authorization": authHeader(), "Content-Type": "application/json" },
-        body: JSON.stringify({
-          amount: Math.round(Number(order.total)),
-          phone_number: clean(order.phone, 25),
-          channel_id: Number(process.env.PAYHERO_CHANNEL_ID),
-          provider: "m-pesa",
-          external_reference: orderId,
-          customer_name: clean(order.customerName, 100),
-          callback_url: callbackUrl
-        })
-      });
-      const result = await response.json().catch(() => ({}));
+      let response;
+      let result;
+      try {
+        response = await fetch("https://backend.payhero.co.ke/api/v2/payments", {
+          method: "POST",
+          headers: { "Authorization": authHeader(), "Content-Type": "application/json" },
+          body: JSON.stringify({
+            amount: Math.round(Number(order.total)),
+            phone_number: clean(order.phone, 25),
+            channel_id: Number(process.env.PAYHERO_CHANNEL_ID),
+            provider: "m-pesa",
+            external_reference: orderId,
+            customer_name: clean(order.customerName, 100),
+            callback_url: callbackUrl
+          })
+        });
+        result = await response.json().catch(() => ({}));
+      } catch (networkError) {
+        await releaseStock(db, admin, orderRef, "Could not reach PayHero to start the payment.");
+        return fail(res, 502, "Could not connect to PayHero. Please try again.");
+      }
       if (!response.ok || result.success === false) {
         await releaseStock(db, admin, orderRef, result.error_message || result.message || "PayHero could not start the payment.");
         return fail(res, 502, result.error_message || result.message || "PayHero could not start the payment.");
