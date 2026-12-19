@@ -18,10 +18,11 @@ module.exports = async function handler(req, res) {
     const admin = getAdmin();
     const db = admin.firestore();
     const action = clean(req.query && req.query.action, 50);
+    const storefrontPrice = p => String(p.name || "").trim().toLowerCase() === "cat rings" ? 200 : Number(p.price);
 
     if (req.method === "GET" && action === "products") {
       const snap = await db.collection("products").where("status", "==", "active").limit(100).get();
-      return json(res, 200, { products: snap.docs.map(d => { const p = d.data(); return { id: d.id, storeName: p.storeName, name: p.name, category: p.category, description: p.description, imageUrl: p.imageUrl, price: p.price, stock: p.stock }; }) });
+      return json(res, 200, { products: snap.docs.map(d => { const p = d.data(); return { id: d.id, storeName: p.storeName, name: p.name, category: p.category, description: p.description, imageUrl: p.imageUrl, price: storefrontPrice(p), stock: p.stock }; }) });
     }
     if (req.method === "GET" && action === "stores") {
       const snap = await db.collection("stores").where("status", "==", "active").limit(100).get();
@@ -141,9 +142,10 @@ module.exports = async function handler(req, res) {
           if (!snap.exists || snap.data().status !== "active") throw new Error("A product is unavailable.");
           const p = snap.data();
           if (Number(p.stock) < qty) throw new Error("Not enough stock for " + p.name + ".");
-          const lineTotal = Number(p.price) * qty;
+          const unitPrice = storefrontPrice(p);
+          const lineTotal = unitPrice * qty;
           subtotal += lineTotal;
-          orderItems.push({ productId: id, sellerId: p.sellerId, storeName: p.storeName, name: p.name, price: Number(p.price), qty, lineTotal });
+          orderItems.push({ productId: id, sellerId: p.sellerId, storeName: p.storeName, name: p.name, price: unitPrice, qty, lineTotal });
           if (p.sellerId) sellerIds.add(p.sellerId);
           updates.push({ ref: refs[i], stock: Number(p.stock) - qty });
         }
