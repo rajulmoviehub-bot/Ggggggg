@@ -114,6 +114,11 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === "POST" && action === "order-create") {
+      if (!process.env.PAYHERO_API_USERNAME || !process.env.PAYHERO_API_PASSWORD ||
+          !/^\\d+$/.test(String(process.env.PAYHERO_CHANNEL_ID || "")) ||
+          !process.env.PAYHERO_CALLBACK_TOKEN) {
+        return fail(res, 503, "M-Pesa checkout is temporarily unavailable while payment setup is completed.");
+      }
       const rawLines = Array.isArray(body.items) ? body.items.slice(0, 30) : [];
       const area = clean(body.area, 20), phone = clean(body.phone, 25), location = clean(body.location, 180);
       if (!rawLines.length || !Object.prototype.hasOwnProperty.call(DELIVERY, area) || phone.length < 7) {
