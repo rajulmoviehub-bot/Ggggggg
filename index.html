@@ -173,7 +173,7 @@ openContent(`<h2>Checkout</h2><p class="small muted">Signed in as ${u.email||"cu
 <label>Delivery address / landmark</label><input class="field" id="coAddress" placeholder="Estate, road, building or pickup point">
 <label>Order notes (optional)</label><textarea class="field" id="coNotes" placeholder="Any extra instructions"></textarea>
 <div class="panel"><p>Subtotal: <b id="coSubtotal">${money(subtotal)}</b></p><p>Delivery: <b id="coDelivery">KSh 50</b></p><h3>Total: <b id="coTotal">${money(subtotal+50)}</b></h3></div>
-<button class="wide" onclick="sendCheckoutOrder()">Continue to PayHero M-Pesa</button><button class="wide dark" onclick="showCart()">Back to cart</button>`);
+<button class="wide" onclick="sendCheckoutOrder()">PayHero M-Pesa (setup pending)</button><button class="wide dark" onclick="showCart()">Back to cart</button>`);
 window.rgCheckoutSubtotal=subtotal;
 }
 function updateCheckoutTotal(){
