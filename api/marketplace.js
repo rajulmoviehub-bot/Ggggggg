@@ -18,7 +18,7 @@ module.exports = async function handler(req, res) {
     const admin = getAdmin();
     const db = admin.firestore();
     const action = clean(req.query && req.query.action, 50);
-    const storefrontPrice = p => String(p.name || "").trim().toLowerCase() === "cat rings" ? 200 : Number(p.price);
+    const storefrontPrice = p => { const name = String(p.name || "").trim().toLowerCase(); if (name === "cat rings set (2 pcs)") return 400; if (name === "cat rings") return 200; return Number(p.price); };
 
     if (req.method === "GET" && action === "products") {
       const snap = await db.collection("products").where("status", "==", "active").limit(100).get();
