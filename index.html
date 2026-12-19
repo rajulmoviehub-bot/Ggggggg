@@ -15,17 +15,7 @@
 <div class="ticker">🚚 Ruiru Delivery KSh 50 • Juja KSh 100 • Other Areas KSh 100 • Pickup FREE</div>
 <main>
 <section class="wrap"><div class="bannergrid"><div class="promo"><span class="tag">ROYAL GLOW DEALS</span><h2>Fresh Finds. Beautiful Prices.</h2><p>Explore this week's featured collection.</p><a class="cta" href="#shop">Shop deals</a></div><div class="promo gold"><h2>✨ Need a gift?</h2><p>Find something special for someone special.</p><b>Shop Royal Glow</b></div></div></section>
-<section class="wrap" id="shop"><div class="sectionhead"><h2>🆕 New Arrivals</h2><span class="muted">9 products • 120 pieces</span></div><div class="cats" id="categories"><button class="active" onclick="setCategory('All',this)">All</button><button onclick="setCategory('Jewellery',this)">Jewellery</button><button onclick="setCategory('Perfumes',this)">Perfumes</button><button onclick="setCategory('Fashion',this)">Fashion</button><button onclick="setCategory('Accessories',this)">Accessories</button><button onclick="setCategory('Kids Store',this)">Kids Store</button></div><div class="row" style="margin-bottom:14px"><select class="field" id="sortSelect" onchange="renderProducts()"><option value="featured">Sort: Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="name">Name</option></select><select class="field" id="priceFilter" onchange="renderProducts()"><option value="all">All prices</option><option value="200">Up to KSh 200</option><option value="500">Up to KSh 500</option><option value="1000">Up to KSh 1,000</option></select></div><div class="grid" id="productGrid"></div></section>
-<section class="wrap">
-<div class="sectionhead"><h2>📦 Stock & Profit Summary</h2></div><div class="panel"><p>Total stock: <b id="stockQty">120 pieces across 9 products</b></p><p>Total stock cost (per-item landed costs): <b id="stockCost">KSh 3,587</b></p><p>Estimated sales at listed retail prices: <b id="stockSales">KSh 22,010</b></p><p>Estimated gross profit: <b id="stockProfit">KSh 18,423</b></p><p class="small muted">Products are sold individually, like Jumia. Water Drop Earrings: KSh 200 each, stock 24 pieces. The stated KSh 3,086 capital is KSh 501 below the summed landed costs of KSh 3,587; confirm the supplier invoice.</p></div><div class="sectionhead"><h2>⭐ Popular Collections</h2></div>
-<div class="grid">
-<div class="promo"><h3>💍 Jewellery</h3><p>Everyday elegance.</p><a class="cta" href="#shop">Shop now</a></div>
-<div class="promo gold"><h3>🌸 Perfumes</h3><p>Find your fragrance.</p><a class="cta" href="#shop">Explore</a></div>
-<div class="promo"><h3>👜 Fashion</h3><p>Style your look.</p><a class="cta" href="#shop">Discover</a></div>
-<div class="promo gold"><h3>🧸 Kids Store</h3><p>Little things, big smiles.</p><a class="cta" href="#shop">Shop kids</a></div>
-</div>
-</section>
-
+<section class="wrap" id="shop"><div class="sectionhead"><h2>🆕 New Arrivals</h2></div><div class="cats" id="categories"><button class="active" onclick="setCategory('All',this)">All</button><button onclick="setCategory('Jewellery',this)">Jewellery</button><button onclick="setCategory('Perfumes',this)">Perfumes</button><button onclick="setCategory('Fashion',this)">Fashion</button><button onclick="setCategory('Accessories',this)">Accessories</button><button onclick="setCategory('Kids Store',this)">Kids Store</button></div><div class="row" style="margin-bottom:14px"><select class="field" id="sortSelect" onchange="renderProducts()"><option value="featured">Sort: Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="name">Name</option></select><select class="field" id="priceFilter" onchange="renderProducts()"><option value="all">All prices</option><option value="200">Up to KSh 200</option><option value="500">Up to KSh 500</option><option value="1000">Up to KSh 1,000</option></select></div><div class="grid" id="productGrid"></div></section>
 <section class="wrap">
 <div class="sectionhead"><h2>✨ Beauty & Services</h2></div>
 <div class="services">
@@ -73,15 +63,15 @@
 <script>
 const SERVICE_LINES=["0758975309","0104125655"];
 const products=[
-{id:1,name:"Heart Necklace Steel",category:"Jewellery",qty:23,costMin:43,costMax:43,price:300,priceMax:300,profitMin:5911,profitMax:5911,image:"https://cdn.lisaangel.co.uk/image/cache/data/product-images/ss25/gr/necklaces/stainless-steel-organic-shape-heart-outline-pendant-necklace-4x3a1249-copy-515x515.jpeg",deal:true},
-{id:2,name:"Water Drop Earrings (single piece)",category:"Jewellery",qty:24,costMin:28,costMax:28,price:200,priceMax:200,profitMin:4128,profitMax:4128,image:"https://piercingmania.co.uk/media/catalog/product/cache/add5a7aa477e0f574e139c7f4986f545/j/a/ja19177-y1.jpg"},
-{id:3,name:"Stud Earrings Gold / Steel",category:"Jewellery",qty:40,costMin:19,costMax:19,price:150,priceMax:150,profitMin:5240,profitMax:5240,image:"https://media.s-bol.com/38LVylkz99pr/zmyWGgm/550x550.jpg",deal:true},
-{id:4,name:"Scrunchie Black",category:"Accessories",qty:11,costMin:50,costMax:50,price:100,priceMax:100,profitMin:550,profitMax:550,image:"https://kittedoutschoolwear.co.uk/cdn/shop/products/WILLIAM-TURNER-THICK-STRIPE-BLACK-GOLD-SCHRUNCHIE-scaled_d17ce735-7471-4f2e-91a8-9b431e9dd8b5.jpg?v=1648835555"},
-{id:5,name:"Red Line Bracelet",category:"Jewellery",qty:4,costMin:31,costMax:31,price:150,priceMax:150,profitMin:476,profitMax:476,image:"https://img.joomcdn.net/805c4dfab4bc01e9ecae397dcd5cda1359859c20_original.jpeg"},
-{id:6,name:"Cat Rings Set (2 pcs)",category:"Jewellery",qty:1,costMin:61,costMax:61,price:200,priceMax:200,profitMin:139,profitMax:139,image:"https://storage.pairluna.jp/pairluna/product/1a869d1615183cc50b8dac7d0d0d3d38.jpg"},
-{id:7,name:"Cat Rings Single",category:"Jewellery",qty:2,costMin:30,costMax:30,price:150,priceMax:150,profitMin:240,profitMax:240,image:"https://storage.pairluna.jp/pairluna/product/1a869d1615183cc50b8dac7d0d0d3d38.jpg"},
-{id:8,name:"Round Rings Rangi",category:"Jewellery",qty:13,costMin:25,costMax:25,price:150,priceMax:150,profitMin:1625,profitMax:1625,image:"https://supernicestore.de/cdn/shop/files/LULU1152-ColorRing-LightBlue-Extra0.jpg?v=1742294023&width=1024"},
-{id:9,name:"Kid’s Headwear",category:"Kids Store",qty:2,costMin:23,costMax:23,price:80,priceMax:80,profitMin:114,profitMax:114,image:"https://zippyonline.com/cdn/shop/collections/31075752019-0_0cab9c82-7e7c-4acc-af86-bb44035d9692.jpg?v=1766527150"}
+{id:1,name:"Heart Necklace Steel",category:"Jewellery",qty:23,price:300,priceMax:300,image:"https://cdn.lisaangel.co.uk/image/cache/data/product-images/ss25/gr/necklaces/stainless-steel-organic-shape-heart-outline-pendant-necklace-4x3a1249-copy-515x515.jpeg",deal:true},
+{id:2,name:"Water Drop Earrings (single piece)",category:"Jewellery",qty:24,price:200,priceMax:200,image:"https://piercingmania.co.uk/media/catalog/product/cache/add5a7aa477e0f574e139c7f4986f545/j/a/ja19177-y1.jpg"},
+{id:3,name:"Stud Earrings Gold / Steel",category:"Jewellery",qty:40,price:150,priceMax:150,image:"https://media.s-bol.com/38LVylkz99pr/zmyWGgm/550x550.jpg",deal:true},
+{id:4,name:"Scrunchie Black",category:"Accessories",qty:11,price:100,priceMax:100,image:"https://kittedoutschoolwear.co.uk/cdn/shop/products/WILLIAM-TURNER-THICK-STRIPE-BLACK-GOLD-SCHRUNCHIE-scaled_d17ce735-7471-4f2e-91a8-9b431e9dd8b5.jpg?v=1648835555"},
+{id:5,name:"Red Line Bracelet",category:"Jewellery",qty:4,price:150,priceMax:150,image:"https://img.joomcdn.net/805c4dfab4bc01e9ecae397dcd5cda1359859c20_original.jpeg"},
+{id:6,name:"Cat Rings Set (2 pcs)",category:"Jewellery",qty:1,price:200,priceMax:200,image:"https://storage.pairluna.jp/pairluna/product/1a869d1615183cc50b8dac7d0d0d3d38.jpg"},
+{id:7,name:"Cat Rings Single",category:"Jewellery",qty:2,price:150,priceMax:150,image:"https://storage.pairluna.jp/pairluna/product/1a869d1615183cc50b8dac7d0d0d3d38.jpg"},
+{id:8,name:"Round Rings Rangi",category:"Jewellery",qty:13,price:150,priceMax:150,image:"https://supernicestore.de/cdn/shop/files/LULU1152-ColorRing-LightBlue-Extra0.jpg?v=1742294023&width=1024"},
+{id:9,name:"Kid’s Headwear",category:"Kids Store",qty:2,price:80,priceMax:80,image:"https://zippyonline.com/cdn/shop/collections/31075752019-0_0cab9c82-7e7c-4acc-af86-bb44035d9692.jpg?v=1766527150"}
 ];
 let category="All";
 let cart=JSON.parse(localStorage.getItem("rg_cart")||"[]");
@@ -89,7 +79,6 @@ let wishlist=JSON.parse(localStorage.getItem("rg_wishlist")||"[]");
 let currentUser=null;window.setRoyalGlowCurrentUser=user=>{currentUser=user;if(document.getElementById("mainModal")&&document.getElementById("mainModal").classList.contains("show"))openContent(accountHTML())};
 
 function money(n){return "KSh "+Number(n).toLocaleString("en-KE")}
-const stockSummary=products.reduce((s,p)=>({qty:s.qty+(p.stockUnits||p.qty),cost:s.cost+p.costMin*(p.stockUnits||p.qty),sales:s.sales+p.price*p.qty,profit:s.profit+p.profitMin}),{qty:0,cost:0,sales:0,profit:0});
 function jsId(id){return typeof id==='number'?id:"'"+String(id)+"'"}
 function save(){localStorage.setItem("rg_cart",JSON.stringify(cart));localStorage.setItem("rg_wishlist",JSON.stringify(wishlist));updateCounts()}
 function updateCounts(){
@@ -117,7 +106,7 @@ document.getElementById("productGrid").innerHTML=list.length?list.map(p=>`
 <div class="pbody">
 <span class="new-badge">✦ NEW</span>${p.deal?'<span class="tag">🔥 HOT DEAL</span>':''}
 <h3>${p.name}</h3>
-<div class="price">${money(p.price)}${p.unitLabel? " / "+p.unitLabel:""}</div><div class="small muted">Stock: ${p.unitLabel?p.qty+" pairs ("+p.stockUnits+" pieces)":p.qty+" pieces"}</div>
+<div class="price">${money(p.price)}${p.unitLabel? " / "+p.unitLabel:""}</div>
 <div class="small stars">★★★★★ <span class="muted">Customer favourite</span></div>
 <div class="actions">
 <button onclick="addCart(${jsId(p.id)})">Add to Cart</button>
@@ -145,11 +134,11 @@ save();alert("Wishlist updated");
 }
 function productDetails(id){
 let p=products.find(x=>x.id===id);
-openContent(`<h2>${p.name}</h2><img src="${p.image}" style="width:100%;max-height:240px;object-fit:contain"><h3 class="price">${money(p.price)}${p.unitLabel? " / "+p.unitLabel:""}</h3><p>Category: ${p.category}</p><p><b>Stock available:</b> ${p.unitLabel?p.qty+" pairs ("+p.stockUnits+" pieces)":p.qty+" pieces"}</p><p><b>Landed cost per ${p.unitLabel?"piece":"item"}:</b> ${money(p.costMin)}</p><p><b>Estimated total gross profit if all sell:</b> ${money(p.profitMin)}</p><p class="small muted">Estimates supplied in your stock list; confirm product availability before ordering.</p><button class="wide" onclick="addCart(${jsId(p.id)})">Add to Cart</button><a class="wide dark" style="display:block;text-align:center;text-decoration:none" href="tel:0758975309">Call to Enquire</a>`);
+openContent(`<h2>${p.name}</h2><img src="${p.image}" style="width:100%;max-height:240px;object-fit:contain"><h3 class="price">${money(p.price)}${p.unitLabel? " / "+p.unitLabel:""}</h3><p>Category: ${p.category}</p><button class="wide" onclick="addCart(${jsId(p.id)})">Add to Cart</button><a class="wide dark" style="display:block;text-align:center;text-decoration:none" href="tel:0758975309">Call to Enquire</a>`);
 }
 function sendProduct(id){
 let p=products.find(x=>x.id===id);
-window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("Hi Royal Glow, I am interested in "+p.name+" - "+money(p.price)),"_blank");
+window.location.href="tel:0758975309";
 }
 function showWishlist(){
 openContent("<h2>♡ My Wishlist</h2>"+(wishlist.length?wishlist.map(id=>{let p=products.find(x=>x.id===id);return p?`<div class='cartline'><span>${p.name} - ${money(p.price)}</span><button onclick="addCart(${jsId(id)})">Add to Cart</button></div>`:""}).join(""):"<div class='empty'>Your wishlist is empty.</div>"));
@@ -206,8 +195,8 @@ if(type==="terms"){openContent(`<h2>Terms & Conditions</h2>
 <h3>5. Customer responsibilities</h3><p>Check the item when it arrives and contact us promptly if it is damaged, faulty or different from what you ordered. Treat delivery staff respectfully and do not make fraudulent claims.</p>
 <h3>6. Changes and cancellations</h3><p>Contact us as soon as possible to request an order change or cancellation. A request may not be possible after dispatch or preparation has begun. This does not limit any rights you have under applicable Kenyan law.</p>
 <h3>7. Returns and refunds</h3><p>Our detailed Returns, Refunds and Exchanges Policy below forms part of these terms. Nothing in these terms removes consumer rights that cannot lawfully be excluded under Kenyan law.</p>
-<h3>8. Complaints and contact</h3><p>For help, complaints or a return request, contact us through the WhatsApp or phone details shown on this website and include your order details.</p>`);return}
-if(type==="privacy"){openContent("<h2>Privacy Notice</h2><p>Royal Glow uses the information customers provide to respond to enquiries and coordinate orders. Do not submit sensitive passwords or payment details through WhatsApp.</p>");return}
+<h3>8. Complaints and contact</h3><p>For help, complaints or a return request, contact us using either service phone line shown on this website and include your order details.</p>`);return}
+if(type==="privacy"){openContent("<h2>Privacy Notice</h2><p>Royal Glow uses the information customers provide to respond to enquiries and coordinate orders. Do not share sensitive passwords, PINs or one-time verification codes with anyone.</p>");return}
 if(type==="returns"){openContent(`<h2>Returns, Refunds & Exchanges</h2>
 <p><b>Royal Glow Jewellery aims to make every order right. This policy explains which goods may be returned, how to request a return, and when refunds or exchanges are available. Your rights under Kenyan consumer protection law remain fully protected.</b></p>
 <h3>1. Returnable goods</h3>
@@ -239,7 +228,7 @@ if(type==="returns"){openContent(`<h2>Returns, Refunds & Exchanges</h2>
 <p>Check your order when it arrives. If an item is faulty, damaged, incorrect or missing, contact us as soon as reasonably possible (ideally within 48 hours of delivery or collection). Share your order reference and clear photos or a short video where useful. Keep the item and its packaging while we review the issue. We will offer an appropriate remedy required by law, which may include replacement, repair where suitable, or refund. We will arrange or cover reasonable return costs where the issue is our responsibility.</p>
 <h3>5. How to return an item</h3>
 <ol>
-<li>Contact us using the WhatsApp or phone details displayed on this website.</li>
+<li>Contact us using either service phone line displayed on this website.</li>
 <li>Give your order reference, full name, phone number and date received.</li>
 <li>Identify the item and explain why you want to return it.</li>
 <li>Attach photos or video if the item is damaged, faulty or incorrect.</li>
@@ -257,7 +246,7 @@ if(type==="returns"){openContent(`<h2>Returns, Refunds & Exchanges</h2>
 <h3>10. Items bought on promotion</h3>
 <p>Promotional or discounted goods are subject to the same legal protections as other goods. A sale label does not remove your rights if an item is faulty, damaged, incorrect or misdescribed.</p>
 <h3>11. Contact and complaints</h3>
-<p>For return requests, refund updates or complaints, contact Royal Glow Jewellery using the WhatsApp or phone details shown on this website. Please include your order reference so we can assist you quickly.</p>
+<p>For return requests, refund updates or complaints, contact Royal Glow Jewellery using either service phone line shown on this website. Please include your order reference so we can assist you quickly.</p>
 <p><b>Our commitment:</b> We assess every request fairly. Nothing in this policy limits or excludes any consumer right or remedy that cannot legally be excluded under Kenyan law.</p>`);return}
 }
 function closeModal(){document.getElementById("mainModal").classList.remove("show")}
@@ -271,7 +260,7 @@ function loginHTML(){return "<h3>Welcome back</h3><input class=\"field\" id=\"lo
 function registerHTML(){return "<h3>Create your account</h3><input class=\"field\" id=\"regName\" placeholder=\"Full name\"><input class=\"field\" id=\"regPhone\" placeholder=\"Phone number\"><input class=\"field\" id=\"regEmail\" type=\"email\" placeholder=\"Email address\"><input class=\"field\" id=\"regPass\" type=\"password\" placeholder=\"Create password (at least 6 characters)\"><label><input type=\"checkbox\" id=\"agree\"> I agree to Terms & Privacy</label><button class=\"wide\" onclick=\"register()\">Create Account</button><button class=\"wide soft\" onclick=\"authTab('login')\">Already have account? Login</button>"}
 function authTab(t){document.getElementById("authArea").innerHTML=t==="login"?loginHTML():registerHTML()}
 function bookService(service){
-window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("Hi Royal Glow, I would like to book "+service+" service. Please share availability."),"_blank");
+window.location.href="tel:0758975309";
 }
 function adminLogin(){openSellerPortal()}
 function checkAdmin(){openSellerPortal()}
@@ -279,9 +268,7 @@ function adminDashboard(){if(window.rgAdminDashboard)window.rgAdminDashboard();e
 document.addEventListener("DOMContentLoaded",()=>{
 renderProducts();
 updateCounts();
-const summary={qty:stockSummary.qty,cost:stockSummary.cost,sales:stockSummary.sales,profit:stockSummary.profit};
-const targets={stockQty:summary.qty+" pieces across "+products.length+" products",stockCost:money(summary.cost),stockSales:money(summary.sales),stockProfit:money(summary.profit)};
-Object.entries(targets).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=value;});
+
 });
 </script>
 <script type="module" src="/firebase-client.js"></script>
