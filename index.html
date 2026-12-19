@@ -131,7 +131,9 @@ ${p.deal?'<span class="tag">🔥 HOT DEAL</span>':''}
 </div></article>`).join(""):'<div class="empty">No products found. Try another search.</div>';
 }
 function addCart(id){
+if(!window.currentRoyalGlowUser){openModal("account");alert("Please create an account or sign in before shopping.");return}
 let p=products.find(x=>x.id===id),item=cart.find(x=>x.id===id);
+if(!p)return;
 if(item)item.qty++;else cart.push({id,qty:1});
 save();alert(p.name+" added to cart!");
 }
@@ -157,6 +159,50 @@ openContent(`<h2>🛒 Shopping Cart</h2><div id="cartLines">${cart.length?cart.m
 }
 function changeQty(id,d){let x=cart.find(y=>y.id===id);if(x)x.qty+=d;cart=cart.filter(y=>y.qty>0);save();showCart()}
 function removeCart(id){cart=cart.filter(x=>x.id!==id);save();showCart()}
+function checkout(){
+if(!window.currentRoyalGlowUser){openModal("account");alert("Account registration or sign-in is required before checkout.");return}
+if(!cart.length){showCart();return}
+const u=window.currentRoyalGlowUser;
+const subtotal=cart.reduce((s,x)=>{const p=products.find(y=>y.id===x.id);return s+(p?p.price*x.qty:0)},0);
+openContent(`<h2>Checkout</h2><p class="small muted">Signed in as ${u.email||"customer"}. Complete your delivery details.</p>
+<label>Full name</label><input class="field" id="coName" value="${String(u.name||"").replace(/"/g,"&quot;")}" placeholder="Full name">
+<label>Phone number</label><input class="field" id="coPhone" value="${String(u.phone||"").replace(/"/g,"&quot;")}" placeholder="07XXXXXXXX">
+<label>Delivery method</label><select class="field" id="coArea" onchange="updateCheckoutTotal()"><option value="Ruiru">Ruiru delivery — KSh 50</option><option value="Juja">Juja delivery — KSh 100</option><option value="Other">Other areas — KSh 100</option><option value="Pickup">Pickup — FREE</option></select>
+<label>Delivery address / landmark</label><input class="field" id="coAddress" placeholder="Estate, road, building or pickup point">
+<label>Order notes (optional)</label><textarea class="field" id="coNotes" placeholder="Any extra instructions"></textarea>
+<div class="panel"><p>Subtotal: <b id="coSubtotal">${money(subtotal)}</b></p><p>Delivery: <b id="coDelivery">KSh 50</b></p><h3>Total: <b id="coTotal">${money(subtotal+50)}</b></h3></div>
+<button class="wide" onclick="sendCheckoutOrder()">Send order on WhatsApp</button><button class="wide dark" onclick="showCart()">Back to cart</button>`);
+window.rgCheckoutSubtotal=subtotal;
+}
+function updateCheckoutTotal(){
+const area=document.getElementById("coArea")?.value||"Ruiru";
+const fee=area==="Ruiru"?50:area==="Pickup"?0:100;
+const subtotal=window.rgCheckoutSubtotal||0;
+document.getElementById("coDelivery").textContent=fee===0?"FREE":money(fee);
+document.getElementById("coTotal").textContent=money(subtotal+fee);
+}
+function sendCheckoutOrder(){
+const u=window.currentRoyalGlowUser;
+if(!u){openModal("account");return}
+const name=document.getElementById("coName")?.value.trim();
+const phone=document.getElementById("coPhone")?.value.trim();
+const area=document.getElementById("coArea")?.value;
+const address=document.getElementById("coAddress")?.value.trim();
+const notes=document.getElementById("coNotes")?.value.trim();
+if(!name||!phone||!area||(!address&&area!=="Pickup")){alert("Please complete your name, phone and delivery address.");return}
+const fee=area==="Ruiru"?50:area==="Pickup"?0:100;
+const subtotal=window.rgCheckoutSubtotal||0;
+const total=subtotal+fee;
+const orderId="RG"+Date.now().toString().slice(-8);
+const itemText=cart.map(x=>{const p=products.find(y=>y.id===x.id);return p?p.name+" × "+x.qty+" = "+money(p.price*x.qty):""}).filter(Boolean).join("\\n");
+const message="Hello Royal Glow Jewellery, I want to place order "+orderId+".\\nName: "+name+"\\nPhone: "+phone+"\\nEmail: "+(u.email||"")+"\\nDelivery: "+area+"\\nAddress: "+(address||"Pickup")+"\\nItems:\\n"+itemText+"\\nSubtotal: "+money(subtotal)+"\\nDelivery fee: "+(fee?money(fee):"FREE")+"\\nTotal: "+money(total)+"\\nNotes: "+notes;
+const old=JSON.parse(localStorage.getItem("rg_orders")||"[]");
+old.push({id:orderId,date:new Date().toLocaleString(),phone:phone,items:itemText,total:total,status:"Order sent to WhatsApp"});
+localStorage.setItem("rg_orders",JSON.stringify(old));
+window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(message),"_blank");
+cart=[];save();alert("Your order details are ready in WhatsApp. Send the message to complete your order.");
+closeModal();
+}
 function openModal(type){
 if(type==="account"){openContent(accountHTML());return}
 if(type==="terms"){openContent("<h2>Terms & Conditions</h2><p>Product availability, prices and delivery arrangements are confirmed before order acceptance. Customers should provide accurate contact and delivery details.</p>");return}
