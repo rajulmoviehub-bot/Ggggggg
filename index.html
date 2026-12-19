@@ -118,7 +118,7 @@ document.getElementById("productGrid").innerHTML=list.length?list.map(p=>`
 <div class="pbody">
 <span class="new-badge">✦ NEW</span>${p.deal?'<span class="tag">🔥 HOT DEAL</span>':''}
 <h3>${p.name}</h3>
-<div class="price">${money(p.price)} – ${money(p.priceMax)}</div><div class="small muted">Stock: ${p.qty} pieces</div>
+<div class="price">${money(p.price)} – ${money(p.priceMax)}</div><div class="small muted">Retail price • Stock: ${p.qty} pieces</div>
 <div class="small stars">★★★★★ <span class="muted">Customer favourite</span></div>
 <div class="actions">
 <button onclick="addCart(${jsId(p.id)})">Add to Cart</button>
@@ -142,7 +142,7 @@ save();alert("Wishlist updated");
 }
 function productDetails(id){
 let p=products.find(x=>x.id===id);
-openContent(`<h2>${p.name}</h2><img src="${p.image}" style="width:100%;max-height:240px;object-fit:contain"><h3 class="price">${money(p.price)}</h3><p>Category: ${p.category}</p><p><b>Stock available:</b> ${p.qty} pieces</p><p><b>Buying cost per piece (incl. transport):</b> ${p.costMin===p.costMax?money(p.costMin):money(p.costMin)+" – "+money(p.costMax)}</p><p><b>Suggested selling price:</b> ${money(p.price)} – ${money(p.priceMax)}</p><p><b>Estimated total profit if all sell:</b> ${money(p.profitMin)} – ${money(p.profitMax)}</p><p class="small muted">Estimates supplied in your stock list; confirm product availability before ordering.</p><button class="wide" onclick="addCart(${jsId(p.id)})">Add to Cart</button><button class="wide dark" onclick="sendProduct(${jsId(p.id)})">Ask on WhatsApp</button>`);
+openContent(`<h2>${p.name}</h2><img src="${p.image}" style="width:100%;max-height:240px;object-fit:contain"><h3 class="price">${money(p.price)}</h3><p>Category: ${p.category}</p><p><b>Stock available:</b> ${p.qty} pieces</p><p><b>Buying cost per piece (incl. transport):</b> ${p.costMin===p.costMax?money(p.costMin):money(p.costMin)+" – "+money(p.costMax)}</p><p><b>Retail selling price:</b> ${money(p.price)} – ${money(p.priceMax)}${p.id===2?" (or KSh 250 per pair)":""}</p><p><b>Estimated total profit if all sell:</b> ${money(p.profitMin)} – ${money(p.profitMax)}</p><p class="small muted">Estimates supplied in your stock list; confirm product availability before ordering.</p><button class="wide" onclick="addCart(${jsId(p.id)})">Add to Cart</button><button class="wide dark" onclick="sendProduct(${jsId(p.id)})">Ask on WhatsApp</button>`);
 }
 function sendProduct(id){
 let p=products.find(x=>x.id===id);
