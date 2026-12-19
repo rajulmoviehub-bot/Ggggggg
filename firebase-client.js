@@ -26,6 +26,22 @@ window.rgApi = async (action, method = "GET", body = null) => {
   return data;
 };
 
+window.rgPayhero = async (action, method = "GET", body = null, orderId = null) => {
+  const user = auth.currentUser;
+  if (!user) throw new Error("Please sign in first.");
+  const token = await user.getIdToken();
+  const query = new URLSearchParams({ action });
+  if (orderId) query.set("orderId", orderId);
+  const response = await fetch("/api/payhero?" + query.toString(), {
+    method,
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "PayHero request failed.");
+  return data;
+};
+
 window.rgSetUser = user => {
   window.currentRoyalGlowUser = user;
   if (typeof window.setRoyalGlowCurrentUser === "function") window.setRoyalGlowCurrentUser(user);
