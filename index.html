@@ -17,7 +17,7 @@
 <section class="wrap"><div class="bannergrid"><div class="promo"><span class="tag">ROYAL GLOW DEALS</span><h2>Fresh Finds. Beautiful Prices.</h2><p>Explore this week's featured collection.</p><a class="cta" href="#shop">Shop deals</a></div><div class="promo gold"><h2>✨ Need a gift?</h2><p>Find something special for someone special.</p><b>Shop Royal Glow</b></div></div></section>
 <section class="wrap" id="shop"><div class="sectionhead"><h2>🆕 New Arrivals</h2><span class="muted">9 products • 120 pieces</span></div><div class="cats" id="categories"><button class="active" onclick="setCategory('All',this)">All</button><button onclick="setCategory('Jewellery',this)">Jewellery</button><button onclick="setCategory('Perfumes',this)">Perfumes</button><button onclick="setCategory('Fashion',this)">Fashion</button><button onclick="setCategory('Accessories',this)">Accessories</button><button onclick="setCategory('Kids Store',this)">Kids Store</button></div><div class="row" style="margin-bottom:14px"><select class="field" id="sortSelect" onchange="renderProducts()"><option value="featured">Sort: Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="name">Name</option></select><select class="field" id="priceFilter" onchange="renderProducts()"><option value="all">All prices</option><option value="200">Up to KSh 200</option><option value="500">Up to KSh 500</option><option value="1000">Up to KSh 1,000</option></select></div><div class="grid" id="productGrid"></div></section>
 <section class="wrap">
-<div class="sectionhead"><h2>📦 Stock & Profit Summary</h2></div><div class="panel"><p>Total stock: <b>${stockSummary.qty} pieces across 9 products</b></p><p>Estimated total profit if all stock sells: <b>${money(stockSummary.min)} – ${money(stockSummary.max)}</b></p><p class="small muted">Excludes extra expenses not included in the supplied figures.</p></div><div class="sectionhead"><h2>⭐ Popular Collections</h2></div>
+<div class="sectionhead"><h2>📦 Stock & Profit Summary</h2></div><div class="panel"><p>Total stock: <b>${stockSummary.qty} pieces across 9 products</b></p><p>Total stock cost (per-item landed costs): <b>${money(stockSummary.cost)}</b></p><p>Estimated sales at listed retail prices: <b>${money(stockSummary.sales)}</b></p><p>Estimated gross profit: <b>${money(stockSummary.profit)}</b></p><p class="small muted">The stated KSh 3,086 capital is KSh 501 below the sum of the per-item landed costs. Confirm the Speedaf invoice before treating capital as final.</p></div><div class="sectionhead"><h2>⭐ Popular Collections</h2></div>
 <div class="grid">
 <div class="promo"><h3>💍 Jewellery</h3><p>Everyday elegance.</p><a class="cta" href="#shop">Shop now</a></div>
 <div class="promo gold"><h3>🌸 Perfumes</h3><p>Find your fragrance.</p><a class="cta" href="#shop">Explore</a></div>
@@ -74,15 +74,15 @@
 <script>
 const WA="254758975309";
 const products=[
-{id:1,name:"Heart Shape Necklace (304 Stainless Steel)",category:"Jewellery",qty:23,costMin:44,costMax:44,price:250,priceMax:350,profitMin:4738,profitMax:7038,image:"https://cdn.lisaangel.co.uk/image/cache/data/product-images/ss25/gr/necklaces/stainless-steel-organic-shape-heart-outline-pendant-necklace-4x3a1249-copy-515x515.jpeg",deal:true},
-{id:2,name:"Water Droplets Ear Cartilage Studs (2 styles)",category:"Jewellery",qty:24,costMin:23,costMax:33,price:150,priceMax:200,profitMin:2928,profitMax:4128,image:"https://piercingmania.co.uk/media/catalog/product/cache/add5a7aa477e0f574e139c7f4986f545/j/a/ja19177-y1.jpg"},
-{id:3,name:"Simple Geometric Stud Earrings (Gold & Steel)",category:"Jewellery",qty:40,costMin:19,costMax:19,price:100,priceMax:150,profitMin:3240,profitMax:5240,image:"https://media.s-bol.com/38LVylkz99pr/zmyWGgm/550x550.jpg",deal:true},
-{id:4,name:"Yellow Scrunchie Hair Accessory (Black)",category:"Accessories",qty:11,costMin:52,costMax:52,price:100,priceMax:150,profitMin:528,profitMax:1078,image:"https://kittedoutschoolwear.co.uk/cdn/shop/products/WILLIAM-TURNER-THICK-STRIPE-BLACK-GOLD-SCHRUNCHIE-scaled_d17ce735-7471-4f2e-91a8-9b431e9dd8b5.jpg?v=1648835555"},
-{id:5,name:"Red Line Bracelet (Black Rope & Red String)",category:"Jewellery",qty:4,costMin:20,costMax:46,price:150,priceMax:200,profitMin:468,profitMax:668,image:"https://img.joomcdn.net/805c4dfab4bc01e9ecae397dcd5cda1359859c20_original.jpeg"},
-{id:6,name:"Cute Cat Rings (2-Piece Set)",category:"Jewellery",qty:1,costMin:64,costMax:64,price:200,priceMax:250,profitMin:136,profitMax:186,image:"https://storage.pairluna.jp/pairluna/product/1a869d1615183cc50b8dac7d0d0d3d38.jpg"},
-{id:7,name:"Cute Cat Rings (Single: Kitten / Puppy)",category:"Jewellery",qty:2,costMin:31,costMax:31,price:120,priceMax:150,profitMin:178,profitMax:238,image:"https://storage.pairluna.jp/pairluna/product/1a869d1615183cc50b8dac7d0d0d3d38.jpg"},
-{id:8,name:"Cute Round Sky Blue Iron Rings (Mixed Colours)",category:"Jewellery",qty:13,costMin:10,costMax:43,price:100,priceMax:150,profitMin:1012,profitMax:1662,image:"https://supernicestore.de/cdn/shop/files/LULU1152-ColorRing-LightBlue-Extra0.jpg?v=1742294023&width=1024"},
-{id:9,name:"Simple Style Kids Headwear Hair Accessory",category:"Kids Store",qty:2,costMin:25,costMax:25,price:80,priceMax:100,profitMin:110,profitMax:150,image:"https://zippyonline.com/cdn/shop/collections/31075752019-0_0cab9c82-7e7c-4acc-af86-bb44035d9692.jpg?v=1766527150"}
+{id:1,name:"Heart Necklace Steel",category:"Jewellery",qty:23,costMin:43,costMax:43,price:300,priceMax:300,profitMin:5911,profitMax:5911,image:"https://cdn.lisaangel.co.uk/image/cache/data/product-images/ss25/gr/necklaces/stainless-steel-organic-shape-heart-outline-pendant-necklace-4x3a1249-copy-515x515.jpeg",deal:true},
+{id:2,name:"Water Drop Earrings (per pair)",category:"Jewellery",qty:12,stockUnits:24,unitLabel:"pairs",costMin:28,costMax:28,price:200,priceMax:200,profitMin:1728,profitMax:1728,image:"https://piercingmania.co.uk/media/catalog/product/cache/add5a7aa477e0f574e139c7f4986f545/j/a/ja19177-y1.jpg"},
+{id:3,name:"Stud Earrings Gold / Steel",category:"Jewellery",qty:40,costMin:19,costMax:19,price:150,priceMax:150,profitMin:5240,profitMax:5240,image:"https://media.s-bol.com/38LVylkz99pr/zmyWGgm/550x550.jpg",deal:true},
+{id:4,name:"Scrunchie Black",category:"Accessories",qty:11,costMin:50,costMax:50,price:100,priceMax:100,profitMin:550,profitMax:550,image:"https://kittedoutschoolwear.co.uk/cdn/shop/products/WILLIAM-TURNER-THICK-STRIPE-BLACK-GOLD-SCHRUNCHIE-scaled_d17ce735-7471-4f2e-91a8-9b431e9dd8b5.jpg?v=1648835555"},
+{id:5,name:"Red Line Bracelet",category:"Jewellery",qty:4,costMin:31,costMax:31,price:150,priceMax:150,profitMin:476,profitMax:476,image:"https://img.joomcdn.net/805c4dfab4bc01e9ecae397dcd5cda1359859c20_original.jpeg"},
+{id:6,name:"Cat Rings Set (2 pcs)",category:"Jewellery",qty:1,costMin:61,costMax:61,price:200,priceMax:200,profitMin:139,profitMax:139,image:"https://storage.pairluna.jp/pairluna/product/1a869d1615183cc50b8dac7d0d0d3d38.jpg"},
+{id:7,name:"Cat Rings Single",category:"Jewellery",qty:2,costMin:30,costMax:30,price:150,priceMax:150,profitMin:240,profitMax:240,image:"https://storage.pairluna.jp/pairluna/product/1a869d1615183cc50b8dac7d0d0d3d38.jpg"},
+{id:8,name:"Round Rings Rangi",category:"Jewellery",qty:13,costMin:25,costMax:25,price:150,priceMax:150,profitMin:1625,profitMax:1625,image:"https://supernicestore.de/cdn/shop/files/LULU1152-ColorRing-LightBlue-Extra0.jpg?v=1742294023&width=1024"},
+{id:9,name:"Kid’s Headwear",category:"Kids Store",qty:2,costMin:23,costMax:23,price:80,priceMax:80,profitMin:114,profitMax:114,image:"https://zippyonline.com/cdn/shop/collections/31075752019-0_0cab9c82-7e7c-4acc-af86-bb44035d9692.jpg?v=1766527150"}
 ];
 let category="All";
 let cart=JSON.parse(localStorage.getItem("rg_cart")||"[]");
@@ -90,7 +90,7 @@ let wishlist=JSON.parse(localStorage.getItem("rg_wishlist")||"[]");
 let currentUser=null;window.setRoyalGlowCurrentUser=user=>{currentUser=user;if(document.getElementById("mainModal")&&document.getElementById("mainModal").classList.contains("show"))openContent(accountHTML())};
 
 function money(n){return "KSh "+Number(n).toLocaleString("en-KE")}
-const stockSummary=products.reduce((s,p)=>({qty:s.qty+p.qty,min:s.min+p.profitMin,max:s.max+p.profitMax}),{qty:0,min:0,max:0});
+const stockSummary=products.reduce((s,p)=>({qty:s.qty+(p.stockUnits||p.qty),cost:s.cost+p.costMin*p.qty,sales:s.sales+p.price*p.qty,profit:s.profit+p.profitMin}),{qty:0,cost:0,sales:0,profit:0});
 function jsId(id){return typeof id==='number'?id:"'"+String(id)+"'"}
 function save(){localStorage.setItem("rg_cart",JSON.stringify(cart));localStorage.setItem("rg_wishlist",JSON.stringify(wishlist));updateCounts()}
 function updateCounts(){
@@ -118,7 +118,7 @@ document.getElementById("productGrid").innerHTML=list.length?list.map(p=>`
 <div class="pbody">
 <span class="new-badge">✦ NEW</span>${p.deal?'<span class="tag">🔥 HOT DEAL</span>':''}
 <h3>${p.name}</h3>
-<div class="price">${money(p.price)} – ${money(p.priceMax)}</div><div class="small muted">Retail price • Stock: ${p.qty} pieces</div>
+<div class="price">${money(p.price)}${p.unitLabel? " / "+p.unitLabel:""}</div><div class="small muted">Retail price • Stock: ${p.unitLabel?p.qty+" pairs ("+p.stockUnits+" pieces)":p.qty+" pieces"}</div>
 <div class="small stars">★★★★★ <span class="muted">Customer favourite</span></div>
 <div class="actions">
 <button onclick="addCart(${jsId(p.id)})">Add to Cart</button>
@@ -142,7 +142,7 @@ save();alert("Wishlist updated");
 }
 function productDetails(id){
 let p=products.find(x=>x.id===id);
-openContent(`<h2>${p.name}</h2><img src="${p.image}" style="width:100%;max-height:240px;object-fit:contain"><h3 class="price">${money(p.price)}</h3><p>Category: ${p.category}</p><p><b>Stock available:</b> ${p.qty} pieces</p><p><b>Buying cost per piece (incl. transport):</b> ${p.costMin===p.costMax?money(p.costMin):money(p.costMin)+" – "+money(p.costMax)}</p><p><b>Retail selling price:</b> ${money(p.price)} – ${money(p.priceMax)}${p.id===2?" (or KSh 250 per pair)":""}</p><p><b>Estimated total profit if all sell:</b> ${money(p.profitMin)} – ${money(p.profitMax)}</p><p class="small muted">Estimates supplied in your stock list; confirm product availability before ordering.</p><button class="wide" onclick="addCart(${jsId(p.id)})">Add to Cart</button><button class="wide dark" onclick="sendProduct(${jsId(p.id)})">Ask on WhatsApp</button>`);
+openContent(`<h2>${p.name}</h2><img src="${p.image}" style="width:100%;max-height:240px;object-fit:contain"><h3 class="price">${money(p.price)}${p.unitLabel? " / "+p.unitLabel:""}</h3><p>Category: ${p.category}</p><p><b>Stock available:</b> ${p.unitLabel?p.qty+" pairs ("+p.stockUnits+" pieces)":p.qty+" pieces"}</p><p><b>Landed cost per ${p.unitLabel?"piece":"item"}:</b> ${money(p.costMin)}</p><p><b>Retail selling price:</b> ${money(p.price)}${p.unitLabel?" per pair":""}</p><p><b>Estimated total gross profit if all sell:</b> ${money(p.profitMin)}</p><p class="small muted">Estimates supplied in your stock list; confirm product availability before ordering.</p><button class="wide" onclick="addCart(${jsId(p.id)})">Add to Cart</button><button class="wide dark" onclick="sendProduct(${jsId(p.id)})">Ask on WhatsApp</button>`);
 }
 function sendProduct(id){
 let p=products.find(x=>x.id===id);
