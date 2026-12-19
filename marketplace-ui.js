@@ -19,7 +19,7 @@ window.openSellerPortal=openSellerPortal;
 window.rgSubmitSellerApplication=rgSubmitSellerApplication;window.rgSubmitProduct=rgSubmitProduct;window.rgApproveSeller=rgApproveSeller;window.rgApproveProduct=rgApproveProduct;window.rgAdminDashboard=rgAdminDashboard;
 
 window.loadRoyalGlowProducts=function(items){
- const list=(items||[]).map(function(p){const image=String(p.imageUrl||"");return {id:String(p.id),name:rgEsc(p.name).slice(0,300),category:rgEsc(p.category).slice(0,80),price:Number(p.price),old:null,image:rgEsc(/^https:\/\//i.test(image)?image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"),deal:false,storeName:rgEsc(p.storeName),stock:Number(p.stock)}});
+ const list=(items||[]).map(function(p){const image=String(p.imageUrl||"");return {id:String(p.id),name:rgEsc(p.name).slice(0,300),category:rgEsc(p.category).slice(0,80),price:Number(p.price),qty:Number(p.stock),stock:Number(p.stock),old:null,image:rgEsc(/^https:\/\//i.test(image)?image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"),deal:false,storeName:rgEsc(p.storeName)}});
  list.forEach(function(p){const i=products.findIndex(function(x){return x.id===p.id});if(i>=0)products[i]=p;else products.push(p)});
  renderProducts();
 };
