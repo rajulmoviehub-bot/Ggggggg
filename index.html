@@ -162,7 +162,7 @@ openContent(`<h2>Checkout</h2><p class="small muted">Signed in as ${u.email||"cu
 <label>Delivery address / landmark</label><input class="field" id="coAddress" placeholder="Estate, road, building or pickup point">
 <label>Order notes (optional)</label><textarea class="field" id="coNotes" placeholder="Any extra instructions"></textarea>
 <div class="panel"><p>Subtotal: <b id="coSubtotal">${money(subtotal)}</b></p><p>Delivery: <b id="coDelivery">KSh 50</b></p><h3>Total: <b id="coTotal">${money(subtotal+50)}</b></h3></div>
-<button class="wide" onclick="sendCheckoutOrder()">PayHero M-Pesa (setup pending)</button><button class="wide dark" onclick="showCart()">Back to cart</button>`);
+<button class="wide" id="payHeroCheckoutButton" onclick="sendCheckoutOrder()">Pay with M-Pesa</button><button class="wide dark" onclick="showCart()">Back to cart</button>`);
 window.rgCheckoutSubtotal=subtotal;
 }
 function updateCheckoutTotal(){
@@ -172,7 +172,7 @@ const subtotal=window.rgCheckoutSubtotal||0;
 document.getElementById("coDelivery").textContent=fee===0?"FREE":money(fee);
 document.getElementById("coTotal").textContent=money(subtotal+fee);
 }
-function sendCheckoutOrder(){
+async function sendCheckoutOrder(){
 const u=window.currentRoyalGlowUser;
 if(!u){openModal("account");return}
 const name=document.getElementById("coName")?.value.trim();
@@ -181,7 +181,28 @@ const area=document.getElementById("coArea")?.value;
 const address=document.getElementById("coAddress")?.value.trim();
 const notes=document.getElementById("coNotes")?.value.trim();
 if(!name||!phone||!area||(!address&&area!=="Pickup")){alert("Please complete your name, phone and delivery address.");return}
-alert("PayHero M-Pesa checkout is selected, but the secure PayHero account credentials and payment channel have not yet been connected to this website. No order has been placed and no payment has been requested. Please call 0758975309 or 0104125655 for assistance while payment setup is completed.");
+const button=document.getElementById("payHeroCheckoutButton");
+if(button){button.disabled=true;button.textContent="Connecting to M-Pesa..."}
+try{
+ const order=await window.rgApi("order-create","POST",{name,phone,area,location:address,notes,items:cart.map(x=>({id:x.id,qty:x.qty}))});
+ const payment=await window.rgPayhero("initiate","POST",{orderId:order.orderId});
+ openContent("<h2>📲 M-Pesa Payment</h2><div class='notice'>"+payment.message+" Enter your M-Pesa PIN on your phone to complete payment. Do not share your PIN with anyone.</div><p>Order: <b>"+rgEsc(order.orderId)+"</b></p><p>Total: <b>"+money(order.total)+"</b></p><p id='rgPaymentState'>Waiting for PayHero confirmation...</p><button class='wide' onclick='showOrders()'>View My Orders</button>");
+ for(let i=0;i<20;i++){
+  await new Promise(resolve=>setTimeout(resolve,3000));
+  const state=await window.rgPayhero("status","GET",null,order.orderId);
+  const el=document.getElementById("rgPaymentState");
+  if(state.paymentStatus==="paid"){
+   cart=[];save();renderProducts();if(el)el.textContent="Payment confirmed. M-Pesa receipt: "+(state.receipt||"received")+". Your order is being processed.";
+   return;
+  }
+  if(state.paymentStatus==="failed"){
+   if(el)el.textContent="Payment was not completed. Your reserved stock has been released. You can place a new order.";
+   return;
+  }
+  if(el)el.textContent="Waiting for payment confirmation ("+(i+1)+"/20)...";
+ }
+}catch(error){alert(error.message||"Could not start M-Pesa payment.")}
+finally{if(button){button.disabled=false;button.textContent="Pay with M-Pesa"}}
 }
 
 function openModal(type){
