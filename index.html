@@ -156,7 +156,8 @@ function showWishlist(){
 openContent("<h2>♡ My Wishlist</h2>"+(wishlist.length?wishlist.map(id=>{let p=products.find(x=>x.id===id);return p?`<div class='cartline'><span>${p.name} - ${money(p.price)}</span><button onclick="addCart(${jsId(id)})">Add to Cart</button></div>`:""}).join(""):"<div class='empty'>Your wishlist is empty.</div>"));
 }
 function showCart(){
-cart=cart.filter(x=>products.some(p=>String(p.id)===String(x.id)));\nlet subtotal=cart.reduce((s,x)=>{const p=products.find(p=>String(p.id)===String(x.id));return s+(p?p.price*x.qty:0)},0);
+cart=cart.filter(x=>products.some(p=>String(p.id)===String(x.id)));
+let subtotal=cart.reduce((s,x)=>{const p=products.find(p=>String(p.id)===String(x.id));return s+(p?p.price*x.qty:0)},0);
 openContent(`<h2>🛒 Shopping Cart</h2><div id="cartLines">${cart.length?cart.map(x=>{let p=products.find(y=>String(y.id)===String(x.id));if(!p)return "";return `<div class="cartline"><div><b>${p.name}</b><br><span class="price">${money(p.price*x.qty)}</span></div><div class="qty"><button onclick="changeQty(${jsId(p.id)},-1)">−</button> ${x.qty} <button onclick="changeQty(${jsId(p.id)},1)">+</button></div><button onclick="removeCart(${jsId(p.id)})">Remove</button></div>`}).join(""):"<div class='empty'>Your cart is empty.</div>"}</div><h3>Subtotal: ${money(subtotal)}</h3><button class="wide" ${cart.length?"":"disabled"} onclick="checkout()">Proceed to Checkout</button>`);
 }
 function changeQty(id,d){const x=cart.find(y=>String(y.id)===String(id));const p=products.find(y=>String(y.id)===String(id));if(x&&p){const next=x.qty+d;const available=Number(p.qty??p.stock??0);if(next>available)return alert("Only "+available+" available.");x.qty=next;}cart=cart.filter(y=>y.qty>0);save();showCart()}
