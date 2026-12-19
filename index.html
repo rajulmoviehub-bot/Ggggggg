@@ -17,7 +17,7 @@
 <section class="wrap"><div class="bannergrid"><div class="promo"><span class="tag">ROYAL GLOW DEALS</span><h2>Fresh Finds. Beautiful Prices.</h2><p>Explore this week's featured collection.</p><a class="cta" href="#shop">Shop deals</a></div><div class="promo gold"><h2>✨ Need a gift?</h2><p>Find something special for someone special.</p><b>Shop Royal Glow</b></div></div></section>
 <section class="wrap" id="shop"><div class="sectionhead"><h2>🆕 New Arrivals</h2><span class="muted">9 products • 120 pieces</span></div><div class="cats" id="categories"><button class="active" onclick="setCategory('All',this)">All</button><button onclick="setCategory('Jewellery',this)">Jewellery</button><button onclick="setCategory('Perfumes',this)">Perfumes</button><button onclick="setCategory('Fashion',this)">Fashion</button><button onclick="setCategory('Accessories',this)">Accessories</button><button onclick="setCategory('Kids Store',this)">Kids Store</button></div><div class="row" style="margin-bottom:14px"><select class="field" id="sortSelect" onchange="renderProducts()"><option value="featured">Sort: Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="name">Name</option></select><select class="field" id="priceFilter" onchange="renderProducts()"><option value="all">All prices</option><option value="200">Up to KSh 200</option><option value="500">Up to KSh 500</option><option value="1000">Up to KSh 1,000</option></select></div><div class="grid" id="productGrid"></div></section>
 <section class="wrap">
-<div class="sectionhead"><h2>📦 Stock & Profit Summary</h2></div><div class="panel"><p>Total stock: <b>${stockSummary.qty} pieces across 9 products</b></p><p>Total stock cost (per-item landed costs): <b>${money(stockSummary.cost)}</b></p><p>Estimated sales at listed retail prices: <b>${money(stockSummary.sales)}</b></p><p>Estimated gross profit: <b>${money(stockSummary.profit)}</b></p><p class="small muted">Products are sold individually, like Jumia. Water Drop Earrings: KSh 200 each, stock 24 pieces. The stated KSh 3,086 capital is KSh 501 below the summed landed costs of KSh 3,587; confirm the Speedaf invoice.</p></div><div class="sectionhead"><h2>⭐ Popular Collections</h2></div>
+<div class="sectionhead"><h2>📦 Stock & Profit Summary</h2></div><div class="panel"><p>Total stock: <b id="stockQty">120 pieces across 9 products</b></p><p>Total stock cost (per-item landed costs): <b id="stockCost">KSh 3,587</b></p><p>Estimated sales at listed retail prices: <b id="stockSales">KSh 22,010</b></p><p>Estimated gross profit: <b id="stockProfit">KSh 18,423</b></p><p class="small muted">Products are sold individually, like Jumia. Water Drop Earrings: KSh 200 each, stock 24 pieces. The stated KSh 3,086 capital is KSh 501 below the summed landed costs of KSh 3,587; confirm the supplier invoice.</p></div><div class="sectionhead"><h2>⭐ Popular Collections</h2></div>
 <div class="grid">
 <div class="promo"><h3>💍 Jewellery</h3><p>Everyday elegance.</p><a class="cta" href="#shop">Shop now</a></div>
 <div class="promo gold"><h3>🌸 Perfumes</h3><p>Find your fragrance.</p><a class="cta" href="#shop">Explore</a></div>
@@ -130,9 +130,13 @@ document.getElementById("productGrid").innerHTML=list.length?list.map(p=>`
 }
 function addCart(id){
 if(!window.currentRoyalGlowUser){openModal("account");alert("Please create an account or sign in before shopping.");return}
-let p=products.find(x=>x.id===id),item=cart.find(x=>x.id===id);
-if(!p)return;
-if(item)item.qty++;else cart.push({id,qty:1});
+const p=products.find(x=>String(x.id)===String(id));
+if(!p)return alert("This product is unavailable.");
+const available=Number(p.qty ?? p.stock ?? 0);
+const item=cart.find(x=>String(x.id)===String(id));
+if(available<=0)return alert("Sorry, this item is out of stock.");
+if(item&&item.qty>=available)return alert("You have reached the available stock for this item.");
+if(item)item.qty++;else cart.push({id:p.id,qty:1});
 save();alert(p.name+" added to cart!");
 }
 function buyNow(id){addCart(id);showCart()}
@@ -155,7 +159,7 @@ function showCart(){
 let subtotal=cart.reduce((s,x)=>s+products.find(p=>p.id===x.id).price*x.qty,0);
 openContent(`<h2>🛒 Shopping Cart</h2><div id="cartLines">${cart.length?cart.map(x=>{let p=products.find(y=>y.id===x.id);return `<div class="cartline"><div><b>${p.name}</b><br><span class="price">${money(p.price*x.qty)}</span></div><div class="qty"><button onclick="changeQty(${jsId(p.id)},-1)">−</button> ${x.qty} <button onclick="changeQty(${jsId(p.id)},1)">+</button></div><button onclick="removeCart(${jsId(p.id)})">Remove</button></div>`}).join(""):"<div class='empty'>Your cart is empty.</div>"}</div><h3>Subtotal: ${money(subtotal)}</h3><button class="wide" ${cart.length?"":"disabled"} onclick="checkout()">Proceed to Checkout</button>`);
 }
-function changeQty(id,d){let x=cart.find(y=>y.id===id);if(x)x.qty+=d;cart=cart.filter(y=>y.qty>0);save();showCart()}
+function changeQty(id,d){const x=cart.find(y=>String(y.id)===String(id));const p=products.find(y=>String(y.id)===String(id));if(x&&p){const next=x.qty+d;const available=Number(p.qty??p.stock??0);if(next>available)return alert("Only "+available+" available.");x.qty=next;}cart=cart.filter(y=>y.qty>0);save();showCart()}
 function removeCart(id){cart=cart.filter(x=>x.id!==id);save();showCart()}
 function checkout(){
 if(!window.currentRoyalGlowUser){openModal("account");alert("Account registration or sign-in is required before checkout.");return}
@@ -264,7 +268,7 @@ if(type==="returns"){openContent(`<h2>Returns, Refunds & Exchanges</h2>
 <p>Promotional or discounted goods are subject to the same legal protections as other goods. A sale label does not remove your rights if an item is faulty, damaged, incorrect or misdescribed.</p>
 <h3>11. Contact and complaints</h3>
 <p>For return requests, refund updates or complaints, contact Royal Glow Jewellery using the WhatsApp or phone details shown on this website. Please include your order reference so we can assist you quickly.</p>
-<p><b>Our commitment:</b> We assess every request fairly. Nothing in this policy limits or excludes any consumer right or remedy that cannot legally be excluded under Kenyan law.</p>`);return});return}
+<p><b>Our commitment:</b> We assess every request fairly. Nothing in this policy limits or excludes any consumer right or remedy that cannot legally be excluded under Kenyan law.</p>`);return}
 }
 function closeModal(){document.getElementById("mainModal").classList.remove("show")}
 function openContent(html){document.getElementById("modalContent").innerHTML=html;document.getElementById("mainModal").classList.add("show")}
@@ -285,6 +289,9 @@ function adminDashboard(){if(window.rgAdminDashboard)window.rgAdminDashboard();e
 document.addEventListener("DOMContentLoaded",()=>{
 renderProducts();
 updateCounts();
+const summary={qty:stockSummary.qty,cost:stockSummary.cost,sales:stockSummary.sales,profit:stockSummary.profit};
+const targets={stockQty:summary.qty+" pieces across "+products.length+" products",stockCost:money(summary.cost),stockSales:money(summary.sales),stockProfit:money(summary.profit)};
+Object.entries(targets).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=value;});
 });
 </script>
 <script type="module" src="/firebase-client.js"></script>
